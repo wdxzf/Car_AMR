@@ -1,0 +1,37 @@
+<launch>
+      <!-- 参数设置 -->
+      <arg name="use_gui" default="true" />
+      <arg name="world" default="$(find simulation_pkg)/worlds/empty.world" />
+      <!-- 加载机器人模型 -->
+      <param name="robot_description" command="$(find xacro)/xacro '$(find simulation_pkg)/models/robot.xacro'" />
+      <!-- 启动Gazebo -->
+      <include file="$(find gazebo_ros)/launch/empty_world.launch">
+            <arg name="world_name" value="$(arg world)" />
+            <arg name="gui" value="$(arg use_gui)" />
+            <arg name="physics" value="ode" />
+            <arg name="extra_gazebo_args" value="--verbose" />
+      </include>
+      <!-- 生成机器人模型 -->
+      <node name="urdf_spawner" pkg="gazebo_ros" type="spawn_model" 
+            args="-urdf -model robot1 -param robot_description -x 0 -y 0 -z 0.1 -unpause" />
+      <!-- 机器人状态发布 -->
+      <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher" />
+      <node name="joint_state_publisher" pkg="joint_state_publisher" type="joint_state_publisher" />
+      <!-- 加载控制器配置 -->
+      <rosparam file="$(find simulation_pkg)/config/controller.yaml" command="load"  ns="/robot1" />
+      <!-- 启动控制器管理器 -->
+      <node name="controller_spawner" pkg="controller_manager" type="spawner" 
+      args="front_left_drive_controller front_right_drive_controller front_left_steering_controller front_right_steering_controller"
+      ns="/robot1" />
+      <!-- 启动自定义控制器 -->
+      <node name="my_controller" pkg="simulation_pkg" type="my_controller.py" output="screen" />
+      <!-- 点云后处理 -->
+      <node name="laserscan2pc" pkg="simulation_pkg" type="laserscans2pc" output="screen" />
+
+      <!-- rqt_robot_steering -->
+      <node name="rqt_robot_steering" pkg="rqt_robot_steering" type="rqt_robot_steering" />
+
+      <!-- 启动RViz -->
+      <node if="$(arg use_gui)" name="rviz" pkg="rviz" type="rviz" 
+            args="-d $(find simulation_pkg)/rviz_config/visualize.rviz" />
+</launch>

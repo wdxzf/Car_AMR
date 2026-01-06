@@ -1,0 +1,33 @@
+<launch>
+    <node pkg="map_trans_toolkit_pkg" type="pc_to_elevation_node" name="pcd_to_elevation" output="screen">
+        <param name="point_cloud_topic" value="/cur_scan_in_map" />
+        <param name="world_frame_id" value="map" />
+        <param name="body_frame_id" value="body" />
+        <param name="elevation_topic" value="/elevation_map" />
+        <param name="filter_size" value="0.001" />
+        <param name="resolution" value="0.05" />
+        <param name="max_height" value="1.0" />
+    </node>
+    <node pkg="map_trans_toolkit_pkg" type="elevation_to_map_node" name="elevation_to_map" output="screen">
+        <param name="elevation_topic" value="/elevation_map" />
+        <param name="map_topic" value="/local_map" />
+        <param name="target_frame" value="body_2d" />
+        <param name="map_delta_height" value="0.40" />
+    </node>
+    <node pkg="map_trans_toolkit_pkg" type="pcd_to_elv_test.py" name="pcd_to_elv_test" output="screen">
+        <param name="pcd_path" value="$(find map_trans_toolkit_pkg)/maps/outdoor_part1.pcd" />
+        <param name="point_cloud_topic" value="/cur_scan_in_map" />
+        <param name="frame_id" value="map" />
+
+        <param name="clip_range_xmin" value="-500" />
+        <param name="clip_range_xmax" value="500" />
+        <param name="clip_range_ymin" value="-500" />
+        <param name="clip_range_ymax" value="500" />
+    </node>
+    <!-- 发布从map到body的静态TF -->
+    <node pkg="tf" type="static_transform_publisher" name="map_to_body" args="0 0 0 0 0 0  map body 100" />
+    <!-- rosrun map_server map_saver map:=/map -f outdoor -->
+    <node pkg="map_server" type="map_saver" name="map_saver" args="map:=/local_map -f $(find map_trans_toolkit_pkg)/maps/outdoor_part1" />
+    <!-- 可视化 -->
+    <node launch-prefix="nice" pkg="rviz" type="rviz" name="rviz"/>
+</launch>

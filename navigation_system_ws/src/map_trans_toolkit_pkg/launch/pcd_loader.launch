@@ -1,0 +1,22 @@
+<launch>
+  <!-- Arguments -->
+  <arg name="pcd_root_dir" default="$(find map_trans_toolkit_pkg)/maps/multi_pcd/" />
+  <arg name="tf_check_interval" default="1.0" />
+  <arg name="tf_from_frame" default="map" />
+  <arg name="tf_to_frame" default="body" />
+  <arg name="load_distance" default="30.0" />
+  <arg name="remove_distance" default="40.0" />
+  <arg name="pc_publish_topic" default="/map3d" />
+  <!-- Dynamic Loader Node -->
+  <node pkg="map_trans_toolkit_pkg" type="pcd_dynamic_loader" name="pcd_dynamic_loader" output="screen">
+    <param name="pcd_root_dir"        value="$(arg pcd_root_dir)" />
+    <param name="tf_check_interval"   value="$(arg tf_check_interval)" />
+    <param name="tf_from_frame"       value="$(arg tf_from_frame)" />
+    <param name="tf_to_frame"         value="$(arg tf_to_frame)" />
+    <param name="load_distance"       value="$(arg load_distance)" />
+    <param name="remove_distance"     value="$(arg remove_distance)" />
+    <param name="pc_publish_topic"    value="$(arg pc_publish_topic)" />
+  </node>
+  <!-- Launch RViz -->
+  <node pkg="rviz" type="rviz" name="rviz" args="-d $(find map_trans_toolkit_pkg)/rviz/map_loader.rviz"/>
+</launch>

@@ -1,0 +1,26 @@
+<launch>
+    <!-- 未完成代码 -->
+
+    <!-- 仿真节点启动 -->
+    <node pkg="navigation_exp_pkg" type="navigation_simulate3d" name="sim_node"
+        output="screen" />
+    <!-- 控制器 -->
+    <!-- <node pkg="navigation_exp_pkg" type="cmd_controller.py" name="pyqt5_controller"
+        output="screen" /> -->
+    <!-- 发布起始点TF -->
+    <node pkg="tf" type="static_transform_publisher" name="map_to_caminit"
+        args="0 0 0 0 0 0 map camera_init 100" />
+    <!-- 导航主进程 -->
+    <include file="$(find navigation_exp_pkg)/launch/navigation_movebase.launch">
+        <arg name="launch_slam" default="false" />
+        <arg name="publish_map_with_pcl_ros" default="true" />
+        <arg name="publish_map_with_pcd_loader" default="false" />
+        <arg name="publish_node_graph" default="false" />
+        <arg name="publish_pgm_map" default="true" />
+        <arg name="launch_map_trans" default="true" />
+        <arg name="launch_rviz" default="false" />
+    </include>
+    <!-- 可视化 -->
+    <node pkg="rviz" type="rviz" name="rviz"
+        args="-d $(find navigation_exp_pkg)/rviz_cfg/planning3d.rviz" />
+</launch>

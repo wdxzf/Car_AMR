@@ -1,0 +1,6 @@
+.venv
+*.yaml
+*.pgm
+*.png
+*.csv
+*.ply

@@ -1,0 +1,12 @@
+<launch>
+	<arg name="map" default="$(find fast_lio)/PCD/scans.pcd" />
+	
+	<!-- 将 PCD 文件转换为 PointCloud2 消息 -->
+	<param name="pcd_path" value="$(arg map)" />
+	<param name="pcd_topic" value="/pcd_output" />
+	<param name="down_sample_size" value="0.1" />"
+	<node pkg="fast_lio" type="pcd_reader" name="pcd_reader" output="screen"/>
+	
+	<!-- 可视化 -->
+  	<node launch-prefix="nice" pkg="rviz" type="rviz" name="rviz" args="-d $(find fast_lio)/rviz_cfg/pcd_read.rviz" />
+</launch>

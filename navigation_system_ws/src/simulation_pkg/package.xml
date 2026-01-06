@@ -1,0 +1,65 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>simulation_pkg</name>
+  <version>0.0.0</version>
+  <description>Simulation package for robot in Gazebo</description>
+  <maintainer email="ceasar@todo.todo">ceasar</maintainer>
+  <license>Apache 2.0</license>
+  <!-- 添加实际许可证 -->
+  <url type="website">http://wiki.ros.org/simulation_pkg</url>
+  <!-- 添加实际URL -->
+  <buildtool_depend>catkin</buildtool_depend>
+  <!-- 核心ROS依赖 -->
+  <build_depend>roscpp</build_depend>
+  <build_depend>rospy</build_depend>
+  <build_depend>sensor_msgs</build_depend>
+  <build_depend>geometry_msgs</build_depend>
+  <build_depend>tf2_ros</build_depend>
+  <build_depend>pcl_ros</build_depend>
+  <build_depend>robot_state_publisher</build_depend>
+  <build_depend>xacro</build_depend>
+  <!-- Gazebo 依赖 -->
+  <build_depend>gazebo_ros</build_depend>
+  <build_depend>gazebo_plugins</build_depend>
+  <build_depend>gazebo_ros_control</build_depend>
+  <!-- 控制器依赖 -->
+  <build_depend>controller_manager</build_depend>
+  <build_depend>joint_state_controller</build_depend>
+  <build_depend>ackermann_drive_controller</build_depend>
+  <build_depend>position_controllers</build_depend>
+  <!-- RViz 依赖 -->
+  <build_depend>rviz</build_depend>
+  <!-- 导出依赖 -->
+  <build_export_depend>roscpp</build_export_depend>
+  <build_export_depend>rospy</build_export_depend>
+  <build_export_depend>sensor_msgs</build_export_depend>
+  <build_export_depend>geometry_msgs</build_export_depend>
+  <build_export_depend>tf2_ros</build_export_depend>
+  <build_export_depend>pcl_ros</build_export_depend>
+  <build_export_depend>gazebo_ros</build_export_depend>
+  <build_export_depend>gazebo_plugins</build_export_depend>
+  <build_export_depend>gazebo_ros_control</build_export_depend>
+  <build_export_depend>velodyne_gazebo_plugins</build_export_depend>
+  <build_export_depend>controller_manager</build_export_depend>
+  <!-- 运行时依赖 -->
+  <exec_depend>roscpp</exec_depend>
+  <exec_depend>rospy</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <exec_depend>pcl_ros</exec_depend>
+  <exec_depend>gazebo_ros</exec_depend>
+  <exec_depend>gazebo_plugins</exec_depend>
+  <exec_depend>gazebo_ros_control</exec_depend>
+  <exec_depend>velodyne_gazebo_plugins</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>xacro</exec_depend>
+  <exec_depend>controller_manager</exec_depend>
+  <exec_depend>joint_state_controller</exec_depend>
+  <exec_depend>position_controllers</exec_depend>
+  <exec_depend>rviz</exec_depend>
+  <export>
+    <gazebo_ros plugin_path="${prefix}/lib"/>
+    <!-- 添加Gazebo插件路径 -->
+  </export>
+</package>

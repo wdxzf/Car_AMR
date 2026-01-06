@@ -1,0 +1,85 @@
+TebLocalPlannerROS:
+  # 里程计话题
+  odom_topic: Odometry
+
+  ################################################################
+  ## 一、策略相关（可在运行时动态调节）
+  ################################################################
+  teb_autosize: true
+  dt_ref: 0.4
+  dt_hysteresis: 0.1
+  global_plan_overwrite_orientation: true
+  max_global_plan_lookahead_dist: 2.0
+  feasibility_check_no_poses: 5  
+
+  ################################################################
+  ## 二、机器人动力学配置
+  ################################################################
+  holonomic_robot: true
+  max_vel_x: 1.0
+  max_vel_x_backwards: 0.6
+  max_vel_y: 0.4
+  max_vel_theta: 1.0
+  acc_lim_x: 0.5
+  acc_lim_y: 0.5
+  acc_lim_theta: 1.0
+  min_turning_radius: 0
+  wheelbase: 0.31
+  cmd_angle_instead_rotvel: false
+
+  ################################################################
+  ## 三、机器人轮廓
+  ################################################################
+  footprint_model:
+    type: "polygon"
+    vertices:
+      - [0.40,  0.20]
+      - [0.40, -0.20]
+      - [-0.40, -0.20]
+      - [-0.40,  0.20]
+
+  ################################################################
+  ## 四、目标到达判定（公差）
+  ################################################################
+  xy_goal_tolerance: 0.6
+  yaw_goal_tolerance: 0.2
+  free_goal_vel: false
+
+  ################################################################
+  ## 五、障碍物检测与避障
+  ################################################################
+  include_costmap_obstacles: true
+  costmap_obstacles_behind_robot_dist: 1.0
+  obstacle_poses_affected: 70
+  min_obstacle_dist: 0.3
+  inflation_dist: 0.6
+
+  ################################################################
+  ## 六、轨迹优化与多线规划
+  ################################################################
+  no_inner_iterations: 6    
+  no_outer_iterations: 6 
+  penalty_epsilon: 0.1
+  weight_max_vel_x: 2
+  weight_max_vel_theta: 1
+  weight_acc_lim_x: 0.9
+  weight_acc_lim_theta: 0.9
+  weight_kinematics_nh: 800
+  weight_kinematics_forward_drive: 0.6
+  weight_optimaltime: 0.8
+  weight_obstacle: 50   
+
+  enable_homotopy_class_planning: true
+  enable_multithreading: true
+  max_number_classes: 3
+  selection_cost_hysteresis: 1.0
+  selection_obst_cost_scale: 1.0
+  selection_alternative_time_cost: false
+  roadmap_graph_no_samples: 25  
+  roadmap_graph_area_width: 8
+
+  ################################################################
+  ## 七、调试与可视化（建议在开发阶段启用）
+  ################################################################
+  visualize_with_time: true
+  publish_feedback: true

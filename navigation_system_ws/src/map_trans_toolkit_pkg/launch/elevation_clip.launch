@@ -1,0 +1,35 @@
+<launch>
+    <!-- 雷达驱动 -->
+    <include file="$(find livox_ros_driver2)/launch_ROS1/msg_MID360.launch">
+        <arg name="xfer_format" value="0"/>
+        <arg name="output_type" value="0"/>
+    </include>
+
+    <!-- 点云转高程图 -->
+    <node pkg="map_trans_toolkit_pkg" type="pc_to_elevation_node" name="pcd_to_elevation" output="screen">
+        <param name="point_cloud_topic" value="/livox/lidar" />
+        <param name="world_frame_id" value="map" />
+        <param name="body_frame_id" value="body" />
+        <param name="elevation_topic" value="/elevation_map" />
+        <param name="filter_size" value="0.001" />
+        <param name="resolution" value="0.05" />
+        <param name="max_height" value="1.0" />
+    </node>
+
+    <!-- 高程图裁剪 -->
+    <node pkg="map_trans_toolkit_pkg" type="elevation_cliper" name="elevation_cliper">
+        <param name="elevation_input_topic" value="/elevation_map"/>
+        <param name="elevation_output_topic" value="/elevation_map_clip"/>
+        <param name="resolution" value="0.2"/>
+        <param name="map_x_scale" value="12"/>
+        <param name="map_y_scale" value="12"/>
+        <param name="origin_x" value="1"/>
+    </node>
+
+    <!-- 发布从 map 到 body 的静态 TF -->
+    <node pkg="tf" type="static_transform_publisher" name="map_to_body" args="0 0 0 0 0 0 map body 100"/>
+    <node pkg="tf" type="static_transform_publisher" name="body_to_livox" args="0 0 0 0 0 0 body livox_frame 100"/>
+    
+    <!-- 可视化 -->
+    <!-- <node pkg="rviz" type="rviz" name="rviz"/> -->
+</launch>

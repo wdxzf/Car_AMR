@@ -1,0 +1,9 @@
+<library path="lib/libagv_local_planner">
+  <class name="agv_local_planner/AgvLocalPlanner"
+         type="agv_local_planner::AgvLocalPlanner"
+         base_class_type="nav_core::BaseLocalPlanner">
+    <description>
+      A simple AGV local planner example implementing the nav_core::BaseLocalPlanner interface.
+    </description>
+  </class>
+</library>

@@ -1,0 +1,19 @@
+编辑命令 ：catkin_make
+指定功能包编译只有你指定的包：
+catkin_make -DCATKIN_WHITELIST_PACKAGES="功能包名"
+解除指定功能包编译：
+catkin_make -DCATKIN_WHITELIST_PACKAGES=""
+一次性编译指定包 + 它依赖的包：
+catkin_make --only-pkg-with-deps
+
+
+获得手柄数据：roslaunch xbox_joy_control joy_data.launch
+手柄控制：roslaunch xbox_joy_control joy_control.launch
+
+开启初始化节点 roslaunch turn_on_wheeltec_robot turn_on_wheeltec_robot.launch （串口解析）
+开启初始化节点 roslaunch turn_on_wheeltec_robot Car_base.launch （串口解析）
+
+navigation导航：roslaunch navigation_exp_pkg Car_nav.launch launch_rviz:=false
+启动重定位：roslaunch fast_lio localization.launch
+TF关系指令：rosrun rqt_tf_tree rqt_tf_tree
+补全依赖：rosdepc install --from-paths src --ignore-src -r -y

@@ -1,0 +1,7 @@
+<launch>
+    <node pkg="map_trans_toolkit_pkg" type="ocpg_to_laserscan" name="ocpg_to_laserscan"
+            output="screen">
+        <param name="ocpg_topic" value="/local_map" />
+        <param name="laserscan_topic" value="/scan" />
+    </node>
+</launch>

@@ -1,0 +1,14 @@
+<launch>
+    <arg name="test_mode" default="true" />
+    <node pkg="map_trans_toolkit_pkg" type="elevation_to_map_node" name="elevation_to_map"
+        output="screen">
+        <param name="elevation_topic" value="/elevation_map" />
+        <param name="map_topic" value="/local_map" />
+        <param name="target_frame" value="body" />
+        <param name="map_delta_height" value="0.10" />
+    </node>
+
+    <group if="$(arg test_mode)">
+        <include file="$(find map_trans_toolkit_pkg)/launch/pc_to_elevation.launch" />
+    </group>
+</launch>

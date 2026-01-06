@@ -1,0 +1,50 @@
+# 前左轮驱动控制器
+front_left_drive_controller:
+  type: "effort_controllers/JointEffortController"
+  joint: "front_left_drive_joint"
+  pid:
+    p: 100.0
+    i: 0.1
+    d: 5.0
+    i_clamp: 10.0
+
+# 前右轮驱动控制器
+front_right_drive_controller:
+  type: "effort_controllers/JointEffortController"
+  joint: "front_right_drive_joint"
+  pid:
+    p: 100.0
+    i: 0.1
+    d: 5.0
+    i_clamp: 10.0
+
+# 前左轮转向控制器
+front_left_steering_controller:
+  type: "position_controllers/JointPositionController"
+  joint: "front_left_steering_joint"
+  pid:
+    p: 50.0
+    i: 0.05
+    d: 2.0
+    i_clamp: 5.0
+
+# 前右轮转向控制器
+front_right_steering_controller:
+  type: "position_controllers/JointPositionController"
+  joint: "front_right_steering_joint"
+  pid:
+    p: 50.0
+    i: 0.05
+    d: 2.0
+    i_clamp: 5.0
+
+gazebo_ros_control:
+  pid_gains:
+    front_left_steering_joint:
+      p: 50.0
+      i: 0.05
+      d: 2.0
+    front_right_steering_joint:
+      p: 50.0
+      i: 0.05
+      d: 2.0

@@ -1,0 +1,10 @@
+<launch>
+    <node pkg="map_trans_toolkit_pkg" type="node_graph_loader.py" name="node_graph_loader" output="screen">
+        <param name="map_path" value="$(find map_trans_toolkit_pkg)/maps/multifloor_graph.yaml"/>
+        <param name="frame_id" value="map"/>
+        <param name="topic_name" value="/node_graph"/>
+        <param name="rate" value="1"/>
+    </node>
+    
+    <!-- <node name="map_server" pkg="map_server" type="map_server" args="$(find map_trans_toolkit_pkg)/maps/outdoor_map.yaml" /> -->
+</launch>

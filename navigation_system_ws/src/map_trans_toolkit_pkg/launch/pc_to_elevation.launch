@@ -1,0 +1,39 @@
+<launch>
+    <arg name="test_mode" default="true" />
+    <!-- 主节点 -->
+    <node pkg="map_trans_toolkit_pkg" type="pc_to_elevation_node" name="pcd_to_elevation" output="screen">
+        <param name="point_cloud_topic" value="/cur_scan_in_map" />
+        <param name="world_frame_id" value="map" />
+        <param name="body_frame_id" value="body" />
+        <param name="elevation_topic" value="/elevation_map" />
+        <param name="filter_size" value="0.001" />
+        <param name="resolution" value="0.05" />
+        <param name="max_height" value="1.0" />
+    </node>
+
+    <!-- 点云累计以提高密度 -->
+    <!-- <node pkg="map_trans_toolkit_pkg" type="pc_accumulate_node" name="pcd_accumulate" output="screen">
+        <param name="pc_input_topic" value="/cur_scan_in_map" />
+        <param name="pc_output_topic" value="/pc_accumulate" />
+        <param name="history_length" value="10"/>
+        <param name="world_frame_id" value="map" />
+        <param name="body_frame_id" value="body" />
+    </node> -->
+    <group if="$(arg test_mode)">
+        <!-- 测试 -->
+        <node pkg="map_trans_toolkit_pkg" type="pcd_to_elv_test.py" name="pcd_to_elv_test" output="screen">
+            <param name="pcd_path" value="$(find map_trans_toolkit_pkg)/maps/trr.pcd" />
+            <param name="point_cloud_topic" value="/cur_scan_in_map" />
+            <param name="frame_id" value="map" />
+
+            <param name="clip_range_xmin" value="-20" />
+            <param name="clip_range_xmax" value="20" />
+            <param name="clip_range_ymin" value="-20" />
+            <param name="clip_range_ymax" value="20" />
+        </node>
+        <!-- 发布从map到body的静态TF -->
+        <node pkg="tf" type="static_transform_publisher" name="map_to_body" args="0 0 0 0 0 0  map body 100" />
+        <!-- 可视化 -->
+        <node pkg="rviz" type="rviz" name="rviz" args="-d $(find map_trans_toolkit_pkg)/rviz/pc2elv2map.rviz" />
+    </group>
+</launch>

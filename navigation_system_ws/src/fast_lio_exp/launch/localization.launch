@@ -1,0 +1,25 @@
+<launch>
+    <!-- 建图节点 -->
+    <include file="$(find fast_lio)/launch/mapping_mid360.launch">
+        <arg name="rviz" value="false" />
+        <arg name="pcd_save" value="false" />
+        <arg name="launch_lidar" value="true" />
+    </include>
+
+    <!-- 地图点云发布器 -->
+    <!-- <arg name="map" default="$(find fast_lio)/PCD/scans.pcd" /> -->
+    <arg name="map"
+     default="$(find map_trans_toolkit_pkg)/maps/map.pcd" />
+
+    <node pkg="pcl_ros" type="pcd_to_pointcloud" name="map_publish" output="screen" args="$(arg map) 10 _frame_id:=map cloud_pcd:=map" />
+
+    <!-- 定位节点 -->
+    <node pkg="fast_lio" type="global_localization" name="global_localization" output="screen"/>
+    <node pkg="fast_lio" type="transform_fusion.py" name="transform_fusion" output="screen" />
+
+    <!-- 位置初始化 -->
+    <node pkg="fast_lio" type="publish_initial_pose.py" name="initial_pose_publisher" output="screen"/>
+
+    <!-- 可视化 -->
+    <node launch-prefix="nice" pkg="rviz" type="rviz" name="rviz" args="-d $(find fast_lio)/rviz_cfg/global_localization.rviz" />
+</launch>

@@ -1,0 +1,117 @@
+<launch>
+    <!-- 启动参数 -->
+    <arg name="launch_slam" default="true" />
+    <arg name="publish_map_with_pcl_ros" default="true" />
+    <arg name="publish_map_with_pcd_loader" default="false" />
+    <arg name="publish_node_graph" default="true" />
+    <arg name="publish_pgm_map" default="true" />
+    <arg name="launch_map_trans" default="true" />
+    <arg name="launch_rviz" default="true" />
+    <!-- 地图文件路径 -->
+    <arg name="map" default="$(find map_trans_toolkit_pkg)/maps/map.pcd" />
+    <arg name="pcd_root_dir" default="$(find map_trans_toolkit_pkg)/maps/multi_pcd/" />
+    <arg name="graph_path" default="$(find map_trans_toolkit_pkg)/maps/map_graph.yaml" />
+    <arg name="pgm_yaml_map_path" default="$(find map_trans_toolkit_pkg)/maps/map.yaml" />
+    <arg name="trajectory_file_path" default="$(find map_trans_toolkit_pkg)/maps/trajectory.csv" />
+    <!-- 通用参数 -->
+    <arg name="world_frame_id" default="map" />
+    <arg name="base_frame_id" default="body" />
+    <arg name="global_plan_topic" default="/global_plan" />
+    <arg name="node_graph_topic" default="/node_graph" />
+    <!-- slam -->
+    <group if="$(arg launch_slam)">
+        <!-- 建图 -->
+        <include file="$(find fast_lio)/launch/mapping_mid360.launch">
+            <arg name="rviz" value="false" />
+            <arg name="pcd_save" value="false" />
+            <arg name="launch_lidar" value="true" />
+        </include>
+        <!-- 定位 -->
+        <node pkg="fast_lio" type="global_localization" name="global_localization" />
+        <node pkg="fast_lio" type="transform_fusion.py" name="transform_fusion" />
+        <!-- 位置初始化 -->
+        <node pkg="fast_lio" type="publish_initial_pose2.py" name="initial_pose_publisher2"
+            output="screen" />
+    </group>
+    <!-- 地图点云发布器 -->
+    <group if="$(arg publish_map_with_pcl_ros)">
+        <node pkg="pcl_ros" type="pcd_to_pointcloud" name="map_publish" output="screen"
+            args="$(arg map) 10 _frame_id:=map cloud_pcd:=map3d" />
+    </group>
+    <group if="$(arg publish_map_with_pcd_loader)">
+        <node pkg="map_trans_toolkit_pkg" type="pcd_dynamic_loader" name="pcd_dynamic_loader">
+            <param name="pcd_root_dir" value="$(arg pcd_root_dir)" />
+            <param name="tf_check_interval" value="1.0" />
+            <param name="tf_from_frame" value="$(arg world_frame_id)" />
+            <param name="tf_to_frame" value="$(arg base_frame_id)" />
+            <param name="load_distance" value="30" />
+            <param name="remove_distance" value="40" />
+            <param name="pc_publish_topic" value="/map3d" />
+        </node>
+    </group>
+    <!-- 节点地图发布器 -->
+    <group if="$(arg publish_node_graph)">
+        <node pkg="map_trans_toolkit_pkg" type="node_graph_loader.py" name="node_graph_loader"
+            output="screen">
+            <param name="map_path" value="$(arg graph_path)" />
+            <param name="frame_id" value="$(arg world_frame_id)" />
+            <param name="topic_name" value="$(arg node_graph_topic)" />
+            <param name="rate" value="1" />
+        </node>
+    </group>
+    <!-- 平面地图发布 -->
+    <group>
+        <node pkg="map_server" type="map_server" name="map_server" output="screen"
+            args="$(arg pgm_yaml_map_path) /map:=/map" />
+        <!-- 轨迹录制 -->
+        <!-- <node pkg="map_trans_toolkit_pkg" type="record_trajectory.py" name="trajectory_record"
+        output="screen">
+            <param name="file_path" value="$(arg trajectory_file_path)" />
+        </node> -->
+        <!-- 轨迹播放 -->
+        <!-- <node pkg="navigation_exp_pkg" type="cr_test.py" name="trajectory_publish"
+        output="screen">
+            <param name="file_path" value="$(find map_trans_toolkit_pkg)/maps/path.csv" />
+        </node> -->
+    </group>
+    <!-- 地图转化 -->
+    <group if="$(arg launch_map_trans)">
+        <node pkg="map_trans_toolkit_pkg" type="pc_accumulate_node" name="pcd_accumulate"
+            output="screen">
+            <param name="pc_input_topic" value="/cur_scan_in_map" />
+            <param name="pc_output_topic" value="/pc_accumulate" />
+            <param name="history_length" value="5" />
+            <param name="world_frame_id" value="map" />
+            <param name="body_frame_id" value="body" />
+        </node>
+        <node pkg="map_trans_toolkit_pkg" type="pc_to_elevation_node" name="pcd_to_elevation"
+            output="screen">
+            <param name="point_cloud_topic" value="/pc_accumulate" />
+            <param name="world_frame_id" value="map" />
+            <param name="body_frame_id" value="body" />
+            <param name="elevation_topic" value="/elevation_map" />
+            <param name="filter_size" value="0.001" />
+            <param name="resolution" value="0.05" />
+            <param name="max_height" value="1.0" />
+        </node>
+        <node pkg="map_trans_toolkit_pkg" type="elevation_to_map_node" name="elevation_to_map"
+            output="screen">
+            <param name="elevation_topic" value="/elevation_map" />
+            <param name="map_topic" value="/local_map" />
+            <param name="target_frame" value="$(arg base_frame_id)_2d" />
+            <param name="map_delta_height" value="0.40" />
+            <param name="resolution" value="0.10" />
+            <param name="width" value="10.0" />
+            <param name="height" value="10.0" />
+        </node>
+        <node pkg="map_trans_toolkit_pkg" type="ocpg_to_laserscan" name="ocpg_to_laserscan"
+            output="screen">
+            <param name="ocpg_topic" value="/local_map" />
+            <param name="laserscan_topic" value="/scan" />
+        </node>
+    </group>
+    <group if="$(arg launch_rviz)">
+        <node pkg="rviz" type="rviz" name="rviz"
+            args="-d $(find navigation_exp_pkg)/rviz_cfg/planning.rviz" />
+    </group>
+</launch>

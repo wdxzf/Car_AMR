@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="imu_macro">
+    <xacro:macro name="insert_imu" params="parent_link xyz rpy">
+        <link name="imu_link"/>
+        <joint name="imu_joint" type="fixed">
+            <parent link="${parent_link}"/>
+            <child link="imu_link"/>
+            <origin xyz="${xyz}" rpy="${rpy}"/>
+        </joint>
+        <gazebo reference="imu_link">
+            <sensor name="imu_sensor" type="imu">
+                <always_on>true</always_on>
+                <update_rate>100</update_rate>
+                <imu>
+                    <noise>
+                        <type>gaussian</type>
+                        <rate>
+                            <mean>0.0</mean>
+                            <stddev>0.0001</stddev>
+                        </rate>
+                        <accel>
+                            <mean>0.0</mean>
+                            <stddev>0.001</stddev>
+                        </accel>
+                    </noise>
+                </imu>
+                <plugin filename="libgazebo_ros_imu_sensor.so" name="imu_plugin">
+                    <topicName>/imu</topicName>
+                    <frameName>imu_link</frameName>
+                    <updateRateHZ>100</updateRateHZ>
+                    <gaussianNoise>0.001</gaussianNoise>
+                    <xyzOffset>0 0 0</xyzOffset>
+                    <rpyOffset>0 0 0</rpyOffset>
+                </plugin>
+            </sensor>
+        </gazebo>
+    </xacro:macro>
+</robot>

@@ -1,0 +1,10 @@
+<launch>
+  <arg name="repeat" default="false"/>
+  <arg name="odom_frame_id" default="odom"/>
+
+  <!-- 底盘驱动 -->
+  <include file="$(find turn_on_wheeltec_robot)/launch/include/base_serial.launch"
+           unless="$(arg repeat)">
+    <arg name="odom_frame_id" value="$(arg odom_frame_id)"/>
+  </include>
+</launch>
