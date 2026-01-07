@@ -34,6 +34,7 @@
             file="$(find navigation_exp_pkg)/params/local_costmap_params.yaml" />
         <rosparam command="load"
             file="$(find navigation_exp_pkg)/params/base_local_planner_params.yaml" />
+        <param name="base_local_planner" value="my_planner/MyPlanner" />
     </node>
     <!-- 其它组件 -->
     <include file="$(find navigation_exp_pkg)/launch/navigation_other.launch">
