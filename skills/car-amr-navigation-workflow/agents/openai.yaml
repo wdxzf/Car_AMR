@@ -1,0 +1,4 @@
+interface:
+  display_name: "Car AMR 导航工作流"
+  short_description: "面向本仓库的地图处理、仿真导航、FAST-LIO 与链路排查技能"
+  default_prompt: "使用 $car-amr-navigation-workflow 帮我在这个仓库里完成地图处理、导航启动或链路排查。"
