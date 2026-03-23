@@ -9,66 +9,10 @@ PLUGINLIB_EXPORT_CLASS(my_planner::MyPlanner, nav_core::BaseLocalPlanner)
 
 namespace my_planner
 {
-    namespace
-    {
-        // 将速度或角速度限制在对称区间 [-limit, limit] 内。
-        double LimitAbs(double value, double limit)
-        {
-            return std::max(-limit, std::min(value, limit));
-        }
 
-        // 将角度归一化到 [-pi, pi]，避免跨圈跳变影响姿态控制。
-        double NormalizeAngle(double angle)
-        {
-            const double kPi = 3.14159265358979323846;
-            while (angle > kPi)
-            {
-                angle -= 2.0 * kPi;
-            }
-            while (angle < -kPi)
-            {
-                angle += 2.0 * kPi;
-            }
-            return angle;
-        }
-
-        // 计算从起点指向终点的方向角，返回范围 [0, 2*pi)。
-        double CalDirectAngle(double inFromX, double inFromY, double inToX, double inToY)
-        {
-            double angle = std::atan2(inToY - inFromY, inToX - inFromX);
-            if (angle < 0.0)
-            {
-                angle += 2.0 * M_PI;
-            }
-            return angle;
-        }
-    } // namespace
-
-    MyPlanner::MyPlanner()
-        : w_bInitialized(false),
-          w_costmap_ros(NULL),
-          w_costmap(NULL),
-          tf_buffer_(NULL),
-          target_index_(0),
-          goal_reached_(false),
-          planner_state_(PlannerState::TRACKING),
-          near_goal_dist_(1.0),
-          goal_dist_tolerance_(0.15),
-          goal_yaw_tolerance_(0.12),
-          near_goal_linear_gain_(1.2),
-          near_goal_max_vel_x_(0.2),
-          yaw_align_gain_(1.5)
+    MyPlanner::MyPlanner() 
     {
         setlocale(LC_ALL, "");
-        // 跟踪模块默认参数集中在这里初始化，便于后续统一替换或外部配置。
-        tracking_config_.lookahead_dist = 0.8;
-        tracking_config_.linear_gain = 4.2;
-        tracking_config_.max_vel_x = 1.0;
-        tracking_config_.max_vel_theta = 1.0;
-        tracking_config_.pid_kp = 1.4;
-        tracking_config_.pid_ki = 0.0;
-        tracking_config_.pid_kd = 1.1;
-        tracking_config_.rotate_in_place_angle_threshold = 0.4;
     }
 
     MyPlanner::~MyPlanner()
@@ -78,21 +22,22 @@ namespace my_planner
     void MyPlanner::loadParameters(const ros::NodeHandle &nh_planner)
     {
         // 路径跟踪相关参数统一注入 tracking_config_，再交给 PathTracker 使用。
-        nh_planner.param("tracking_lookahead_dist", tracking_config_.lookahead_dist, 0.8);
-        nh_planner.param("tracking_linear_gain", tracking_config_.linear_gain, 4.2);
-        nh_planner.param("max_vel_x", tracking_config_.max_vel_x, 1.0);
-        nh_planner.param("max_vel_theta", tracking_config_.max_vel_theta, 1.0);
-        nh_planner.param("pid_kp", tracking_config_.pid_kp, 1.4);
-        nh_planner.param("pid_ki", tracking_config_.pid_ki, 0.0);
-        nh_planner.param("pid_kd", tracking_config_.pid_kd, 1.1);
+        nh_planner.param("tracking_lookahead_dist", tracking_config_.lookahead_dist, 0.8f);
+        nh_planner.param("tracking_linear_gain", tracking_config_.linear_pid_kp, 4.2f);
+        nh_planner.param("linear_pid_ki", tracking_config_.linear_pid_ki, 0.0f);
+        nh_planner.param("linear_pid_kd", tracking_config_.linear_pid_kd, 0.0f);
+        nh_planner.param("max_vel_x", tracking_config_.max_vel_x, 1.0f);
+        nh_planner.param("max_vel_theta", tracking_config_.max_vel_theta, 1.0f);
+        nh_planner.param("pid_kp", tracking_config_.pid_kp, 1.4f);
+        nh_planner.param("pid_ki", tracking_config_.pid_ki, 0.0f);
+        nh_planner.param("pid_kd", tracking_config_.pid_kd, 1.1f);
         nh_planner.param("rotate_in_place_angle_threshold",
-                         tracking_config_.rotate_in_place_angle_threshold, 0.4);
-        nh_planner.param("near_goal_dist", near_goal_dist_, 1.0);
-        nh_planner.param("goal_dist_tolerance", goal_dist_tolerance_, 0.15);
-        nh_planner.param("goal_yaw_tolerance", goal_yaw_tolerance_, 0.12);
-        nh_planner.param("near_goal_linear_gain", near_goal_linear_gain_, 1.2);
-        nh_planner.param("near_goal_max_vel_x", near_goal_max_vel_x_, 0.2);
-        nh_planner.param("yaw_align_gain", yaw_align_gain_, 1.5);
+                         tracking_config_.rotate_in_place_angle_threshold, 0.4f);
+        nh_planner.param("near_goal_dist", near_goal_dist_, 1.0f);
+        nh_planner.param("goal_dist_tolerance", goal_dist_tolerance_, 0.15f);
+        nh_planner.param("goal_yaw_tolerance", goal_yaw_tolerance_, 0.12f);
+        nh_planner.param("near_goal_max_vel_x", near_goal_max_vel_x_, 0.2f);
+        nh_planner.param("yaw_align_gain", yaw_align_gain_, 1.5f);
     }
 
     void MyPlanner::resetControllerState()//重置
@@ -101,7 +46,10 @@ namespace my_planner
         target_index_ = 0;
         goal_reached_ = false;
         planner_state_ = PlannerState::TRACKING;
+        linear_pid_.max_out = tracking_config_.max_vel_x;
+        PID_clear(&linear_pid_);
         PID_clear(&angular_pid_);
+        PID_clear(&yaw_align_pid_);
     }
 
     void MyPlanner::resetCommand(geometry_msgs::Twist &cmd_vel) const //速度停止
@@ -151,79 +99,99 @@ namespace my_planner
         return !local_plan.empty();
     }
 
-    void MyPlanner::updatePlannerState(double goal_dist)
+    void MyPlanner::updatePlannerState(float goal_dist)
     {
         // 状态机状态切换
         if (planner_state_ == PlannerState::TRACKING && goal_dist < near_goal_dist_)
         {
             planner_state_ = PlannerState::NEAR_GOAL;
+            linear_pid_.max_out = near_goal_max_vel_x_;
+            PID_clear(&linear_pid_);
             PID_clear(&angular_pid_);
+            PID_clear(&yaw_align_pid_);
         }
 
         if (planner_state_ == PlannerState::NEAR_GOAL && goal_dist < goal_dist_tolerance_)
         {
             planner_state_ = PlannerState::ALIGN_YAW;
+            PID_clear(&linear_pid_);
             PID_clear(&angular_pid_);
+            PID_clear(&yaw_align_pid_);
         }
     }
 
+    //状态机任务
     bool MyPlanner::handleGoalState(const geometry_msgs::PoseStamped &pose_final,
-                                    double goal_yaw,
+                                    float goal_yaw,
                                     geometry_msgs::Twist &cmd_vel)
     {
         switch (planner_state_)
         {
-        case PlannerState::TRACKING:  //正常路径
-            return false;
+            case PlannerState::TRACKING:  //正常路径
+                return false;
 
-        case PlannerState::NEAR_GOAL:// 接近终点后，直接朝最终目标低速逼近，同时保留横向误差修正。
-        {
-            const double heading_error = NormalizeAngle(
-                CalDirectAngle(0.0, 0.0,
-                               pose_final.pose.position.x,
-                               pose_final.pose.position.y));
-            cmd_vel.angular.z = computeTrackingAngularVelocity(heading_error);
-            if (std::fabs(heading_error) > tracking_config_.rotate_in_place_angle_threshold)
+            case PlannerState::NEAR_GOAL:// 接近终点后，直接朝最终目标低速逼近，同时保留横向误差修正。
             {
-                cmd_vel.linear.x = 0.0;
-            }
-            else
-            {
-                cmd_vel.linear.x = LimitAbs(
-                    pose_final.pose.position.x * near_goal_linear_gain_, near_goal_max_vel_x_);
-            }
-            return true;
-        }
+                const float heading_error = std::atan2(
+                    pose_final.pose.position.y, pose_final.pose.position.x);
 
-        case PlannerState::ALIGN_YAW: // 位置已经满足要求后，只保留角速度控制来完成最终姿态对齐。
-           
-            if (std::fabs(goal_yaw) < goal_yaw_tolerance_)
-            {
-                planner_state_ = PlannerState::ARRIVED;
-                goal_reached_ = true;
-                ROS_WARN("到达终点并完成朝向调整！");
-                stopRobot(cmd_vel);
+                cmd_vel.angular.z = PID_Calc(&angular_pid_, 0.0f, heading_error);
+
+                if (std::fabs(heading_error) > tracking_config_.rotate_in_place_angle_threshold)
+                {
+                    PID_clear(&linear_pid_);
+                    cmd_vel.linear.x = 0.0;
+                }
+                else
+                {
+                    cmd_vel.linear.x = PID_Calc(
+                        &linear_pid_,
+                        0.0f,
+                        pose_final.pose.position.x);
+                }
                 return true;
             }
 
-            cmd_vel.angular.z = LimitAbs(
-                yaw_align_gain_ * goal_yaw, maxTrackingAngularVelocity());
-            return true;
+            case PlannerState::ALIGN_YAW: // 位置已经满足要求后，只保留角速度控制来完成最终姿态对齐。
+            
+                if (std::fabs(goal_yaw) < goal_yaw_tolerance_)
+                {
+                    planner_state_ = PlannerState::ARRIVED;
+                    ROS_WARN("到达终点并完成朝向调整！");
+                    stopRobot(cmd_vel);
+                    return true;
+                }
 
-        case PlannerState::ARRIVED:
-            goal_reached_ = true;
-            stopRobot(cmd_vel);
-            return true;
+                cmd_vel.angular.z = PID_Calc(&yaw_align_pid_, 0.0f, goal_yaw);
+                return true;
+
+            case PlannerState::ARRIVED:
+                goal_reached_ = true; //反馈目标到达
+                stopRobot(cmd_vel);
+                return true;
         }
 
         return false;
     }
 
+    /** 
+ *  @fn      bool MyPlanner::selectTrackingTarget(const std::vector<geometry_msgs::PoseStamped> &local_plan,
+ *                                                geometry_msgs::PoseStamped &target_pose,
+ *                                                int &selected_global_index) const
+ *  @brief   该函数用于从局部路径 `local_plan` 中选择一个合适的目标点，作为机器人的跟踪目标。
+ *           选择目标点的条件是目标点与机器人之间的距离必须大于前视距离 `lookahead_dist`。 
+ *           如果所有局部路径点都太近，则选择最后一个路径点作为目标点。
+ *  @param [in]  local_plan  局部路径点集合，每个路径点包含位置和朝向信息。
+ *  @param [out] target_pose  选中的目标点，函数返回时会更新该变量。
+ *  @param [out] selected_global_index  选中目标点在全局路径中的索引，函数返回时会更新该变量。
+ *  @return  如果成功选择目标点，返回 `true`；如果局部路径为空，返回 `false`。
+ *           如果所有路径点都很近，则选择最后一个路径点作为目标，并返回 `true`。
+ */
     bool MyPlanner::selectTrackingTarget(const std::vector<geometry_msgs::PoseStamped> &local_plan,
                                          geometry_msgs::PoseStamped &target_pose,
                                          int &selected_global_index) const
     {
-        if (local_plan.empty())
+        if (local_plan.empty())//如果路径为空
         {
             return false;
         }
@@ -232,9 +200,9 @@ namespace my_planner
         for (std::size_t i = 0; i < local_plan.size(); ++i)
         {
             const geometry_msgs::PoseStamped &pose_base = local_plan[i];
-            const double dx = pose_base.pose.position.x;
-            const double dy = pose_base.pose.position.y;
-            const double dist = std::sqrt(dx * dx + dy * dy);
+            const float dist = std::sqrt(
+                pose_base.pose.position.x * pose_base.pose.position.x + 
+                pose_base.pose.position.y * pose_base.pose.position.y);
 
             if (dist > tracking_config_.lookahead_dist)
             {
@@ -253,35 +221,20 @@ namespace my_planner
     void MyPlanner::computeTrackingCommand(const geometry_msgs::PoseStamped &target_pose,
                                            geometry_msgs::Twist &cmd_vel)
     {
-        // 当前采用最简单的跟踪策略：前向距离控制线速度，横向误差控制角速度。
-        const double heading_error = NormalizeAngle(
-            CalDirectAngle(0.0, 0.0,
-                           target_pose.pose.position.x,
-                           target_pose.pose.position.y));
-        cmd_vel.angular.z = computeTrackingAngularVelocity(heading_error);
+        const fp32 heading_error = std::atan2(
+            target_pose.pose.position.y,
+            target_pose.pose.position.x);
+
+        cmd_vel.angular.z = PID_Calc(&angular_pid_, 0.0f, heading_error);
+
         if (std::fabs(heading_error) > tracking_config_.rotate_in_place_angle_threshold)
         {
+            PID_clear(&linear_pid_);
             cmd_vel.linear.x = 0.0;
             return;
         }
 
-        cmd_vel.linear.x = LimitAbs(
-            target_pose.pose.position.x * tracking_config_.linear_gain,
-            tracking_config_.max_vel_x);
-    }
-
-    double MyPlanner::computeTrackingAngularVelocity(double lateral_error)
-    {
-        const fp32 control = PID_Calc(
-            &angular_pid_,
-            static_cast<fp32>(0.0),
-            static_cast<fp32>(lateral_error));
-        return LimitAbs(static_cast<double>(control), tracking_config_.max_vel_theta);
-    }
-
-    double MyPlanner::maxTrackingAngularVelocity() const
-    {
-        return tracking_config_.max_vel_theta;
+        cmd_vel.linear.x = PID_Calc(&linear_pid_, 0.0f, target_pose.pose.position.x);
     }
 
     void MyPlanner::stopRobot(geometry_msgs::Twist &cmd_vel) const
@@ -306,19 +259,37 @@ namespace my_planner
             // 先加载参数，再同步给路径跟踪模块。
             ros::NodeHandle nh_planner("~/" + name); //创建私有命名空间
             loadParameters(nh_planner);
+            const fp32 linear_pid_gain[3] = {
+                tracking_config_.linear_pid_kp,
+                tracking_config_.linear_pid_ki,
+                tracking_config_.linear_pid_kd};
             const fp32 pid_gain[3] = {
                 tracking_config_.pid_kp,
                 tracking_config_.pid_ki,
                 tracking_config_.pid_kd};
+            const fp32 yaw_align_pid_gain[3] = {
+                yaw_align_gain_,
+                0.0f,
+                0.0f};
 
             PID_init(
+                &linear_pid_,
+                PID_POSITION,
+                linear_pid_gain,
+                tracking_config_.max_vel_x,
+                tracking_config_.max_vel_x);
+            PID_init(
                 &angular_pid_,
-                PID_DELTA,
+                PID_POSITION,
                 pid_gain,
-                static_cast<fp32>(tracking_config_.max_vel_theta),
-                static_cast<fp32>(tracking_config_.max_vel_theta));
-                
-            PID_clear(&angular_pid_);
+                tracking_config_.max_vel_theta,
+                tracking_config_.max_vel_theta);
+            PID_init(
+                &yaw_align_pid_,
+                PID_POSITION,
+                yaw_align_pid_gain,
+                tracking_config_.max_vel_theta,
+                tracking_config_.max_vel_theta);
 
             w_bInitialized = true;
             ROS_INFO("局部规划器插件初始化成功");
@@ -362,13 +333,13 @@ namespace my_planner
             return false;
         }
 
-        const double goal_dist = std::sqrt(
-            pose_final.pose.position.x * pose_final.pose.position.x +
-            pose_final.pose.position.y * pose_final.pose.position.y); //算出距离终点距离
-        const double goal_yaw = NormalizeAngle(tf2::getYaw(pose_final.pose.orientation)); //提取终点的偏航角
-
+        const fp32 goal_x = pose_final.pose.position.x;
+        const fp32 goal_y = pose_final.pose.position.y;
+        const fp32 goal_dist = std::sqrt(goal_x * goal_x + goal_y * goal_y); //算出距离终点距离
+        const fp32 goal_yaw = tf2::getYaw(pose_final.pose.orientation); //提取终点的偏航角
         
         updatePlannerState(goal_dist);// 先根据终点距离更新状态机状态
+
 
         if (handleGoalState(pose_final, goal_yaw, cmd_vel)) //处理状态机状态
         {
@@ -390,10 +361,11 @@ namespace my_planner
             return false;
         }
         target_index_ = selected_index;
-        const double dx = target_pose.pose.position.x;
-        const double dy = target_pose.pose.position.y;
-        const double dist = std::sqrt(dx * dx + dy * dy);
-        ROS_WARN("选择第 %d 个路径点作为临时目标，距离=%.2f", target_index_, dist);
+   
+        const float dist = std::sqrt(target_pose.pose.position.x * target_pose.pose.position.x + 
+                                    target_pose.pose.position.y * target_pose.pose.position.y);
+
+        ROS_WARN_THROTTLE(0.5, "选择第 %d 个路径点作为临时目标，距离=%.2f", target_index_, dist);
         computeTrackingCommand(target_pose, cmd_vel);
 
         return true;
@@ -403,46 +375,5 @@ namespace my_planner
     {
         return goal_reached_;
     }
-// 计算两点之间方向角
-    //     static double CalDirectAngle(double inFromX, double inFromY, double inToX, double inToY)
-    // {
-    //     // 计算从点(inFromX,inFromY) 指向 (inToX,inToY) 的角度（弧度）
-    //     // 返回值范围约 [0, 2*pi)
-    //     double res = 0;
-    //     double dx = inFromX - inToX;
-    //     double dy = -(inFromY - inToY);
-    //     if (dx == 0)
-    //     {
-    //         if (dy > 0)
-    //         {
-    //             res = 180 - 90;
-    //         }
-    //         else
-    //         {
-    //             res = 0 - 90;
-    //         }
-    //     }
-    //     else
-    //     {
-    //         double fTan = dy / dx;
-    //         res = atan(fTan) * 180 / 3.1415926;
-
-    //         if (dx < 0)
-    //         {
-    //             res = res - 180;
-    //         }
-    //     }
-    //     res = 180 - res;
-    //     if (res < 0)
-    //     {
-    //         res += 360;
-    //     }
-    //     if (res > 360)
-    //     {
-    //         res -= 360;
-    //     }
-    //     res = res*3.1415926/180;
-    //     return res;
-    // }
 
 } // namespace my_planner
