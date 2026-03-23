@@ -1,58 +1,58 @@
-<launch>
-    <!-- 启动参数 -->
-    <arg name="launch_slam" default="true" />
-    <arg name="publish_map_with_pcl_ros" default="true" />
-    <arg name="publish_map_with_pcd_loader" default="false" />
-    <arg name="publish_node_graph" default="true" />
-    <arg name="publish_pgm_map" default="true" />
-    <arg name="launch_map_trans" default="true" />
-     <!-- rviz -->
-    <arg name="launch_rviz" default="false" />
-    <!-- 地图文件路径 -->
-    <arg name="map" default="$(find map_trans_toolkit_pkg)/maps/map.pcd" />
-    <arg name="pcd_root_dir" default="$(find map_trans_toolkit_pkg)/maps/multi_pcd/" />
-    <arg name="graph_path" default="$(find map_trans_toolkit_pkg)/maps/map_graph.yaml" />
-    <arg name="pgm_yaml_map_path" default="$(find map_trans_toolkit_pkg)/maps/map.yaml" />
-    <arg name="trajectory_file_path" default="$(find map_trans_toolkit_pkg)/maps/trajectory.csv" />
-    <arg name="world_frame_id" default="map" />
-    <arg name="base_frame_id" default="body" />
-    <arg name="global_plan_topic" default="/global_plan" />
-    <arg name="node_graph_topic" default="/node_graph" />
-    <!-- move base 导航 -->
-    <node name="move_base_navigation" pkg="move_base" type="move_base">
+<launch> <!-- launch 文件根节点 -->
+    <!-- 启动参数 --> <!-- 下面这些参数用于控制功能开关 -->
+    <arg name="launch_slam" default="true" /> <!-- 是否启动 建图 定位 位置初始化 -->
+    <arg name="publish_map_with_pcl_ros" default="true" /> <!-- 是否用 pcl_ros 发布整张点云地图 将PCD转化为点云 (PointCloud) 消息-->
+    <arg name="publish_map_with_pcd_loader" default="false" /> <!-- 是否按区域动态加载点云切片 -->
+    <arg name="publish_node_graph" default="true" /> <!-- 是否发布节点图地图 -->
+    <arg name="publish_pgm_map" default="true" /> <!-- 是否发布 2D 栅格地图 -->
+    <arg name="launch_map_trans" default="true" /> <!-- 是否启动地图转换链路 -->
+     <!-- rviz --> <!-- 可视化开关 -->
+    <arg name="launch_rviz" default="false" /> <!-- 是否启动 RViz -->
+    <!-- 地图文件路径 --> <!-- 下面这些是地图和轨迹文件路径 -->
+    <arg name="map" default="$(find map_trans_toolkit_pkg)/maps/map.pcd" /> <!-- 整张点云地图文件路径 -->
+    <arg name="pcd_root_dir" default="$(find map_trans_toolkit_pkg)/maps/multi_pcd/" /> <!-- 点云切片目录 -->
+    <arg name="graph_path" default="$(find map_trans_toolkit_pkg)/maps/map_graph.yaml" /> <!-- 节点图文件路径 -->
+    <arg name="pgm_yaml_map_path" default="$(find map_trans_toolkit_pkg)/maps/map.yaml" /> <!-- 2D 地图 yaml 路径 -->
+    <arg name="trajectory_file_path" default="$(find map_trans_toolkit_pkg)/maps/trajectory.csv" /> <!-- 轨迹文件路径 -->
+    <arg name="world_frame_id" default="map" /> <!-- 世界坐标系名称 -->
+    <arg name="base_frame_id" default="body" /> <!-- 机器人本体坐标系名称 -->
+    <arg name="global_plan_topic" default="/global_plan" /> <!-- 全局路径话题名 -->
+    <arg name="node_graph_topic" default="/node_graph" /> <!-- 节点图话题名 -->
+    <!-- move base 导航 --> <!-- 启动 move_base 主导航节点 -->
+    <node name="move_base_navigation" pkg="move_base" type="move_base" output="screen"> <!-- move_base 节点本体 -->
         <rosparam command="load"
             file="$(find navigation_exp_pkg)/params/costmap_common_params.yaml"
-            ns="global_costmap" />
+            ns="global_costmap" /> <!-- 加载全局代价地图公共参数 -->
         <rosparam command="load"
             file="$(find navigation_exp_pkg)/params/costmap_common_params.yaml"
-            ns="local_costmap" />
+            ns="local_costmap" /> <!-- 加载局部代价地图公共参数 -->
         <rosparam command="load"
-            file="$(find navigation_exp_pkg)/params/global_costmap_params.yaml" />
+            file="$(find navigation_exp_pkg)/params/global_costmap_params.yaml" /> <!-- 加载全局代价地图专用参数 -->
         <rosparam command="load"
-            file="$(find navigation_exp_pkg)/params/global_planner_params.yaml" />
+            file="$(find navigation_exp_pkg)/params/global_planner_params.yaml" /> <!-- 加载全局规划器参数 -->
         <rosparam command="load"
-            file="$(find navigation_exp_pkg)/params/local_costmap_params.yaml" />
+            file="$(find navigation_exp_pkg)/params/local_costmap_params.yaml" /> <!-- 加载局部代价地图专用参数 -->
         <rosparam command="load"
-            file="$(find navigation_exp_pkg)/params/base_local_planner_params.yaml" />
-        <param name="base_local_planner" value="my_planner/MyPlanner" />
-    </node>
-    <!-- 其它组件 -->
-    <include file="$(find navigation_exp_pkg)/launch/navigation_other.launch">
-        <arg name="launch_slam" value="$(arg launch_slam)" />
+            file="$(find navigation_exp_pkg)/params/base_local_planner_params.yaml" /> <!-- 加载局部规划器参数 -->
+        <param name="base_local_planner" value="my_planner/MyPlanner" /> <!-- 指定自定义局部规划器插件 -->
+    </node> <!-- move_base 节点结束 -->
+    <!-- 其它组件 --> <!-- 引入地图、SLAM、可视化等附属节点 -->
+    <include file="$(find navigation_exp_pkg)/launch/navigation_other.launch"> <!-- 复用其它公共启动项 -->
+        <arg name="launch_slam" value="$(arg launch_slam)" /> <!-- 透传 SLAM 开关 -->
         <arg name="publish_map_with_pcl_ros"
-            value="$(arg publish_map_with_pcl_ros)" />
+            value="$(arg publish_map_with_pcl_ros)" /> <!-- 透传整图点云发布开关 -->
         <arg name="publish_map_with_pcd_loader"
-            value="$(arg publish_map_with_pcd_loader)" />
+            value="$(arg publish_map_with_pcd_loader)" /> <!-- 透传点云切片加载开关 -->
         <arg name="publish_node_graph"
-            value="$(arg publish_node_graph)" />
+            value="$(arg publish_node_graph)" /> <!-- 透传节点图发布开关 -->
         <arg name="publish_pgm_map"
-            value="$(arg publish_pgm_map)" />
+            value="$(arg publish_pgm_map)" /> <!-- 透传 2D 地图发布开关 -->
         <arg name="launch_map_trans"
-            value="$(arg launch_map_trans)" />
-        <arg name="launch_rviz" value="$(arg launch_rviz)" />
-        <arg name="map" value="$(arg map)" />
-        <arg name="pcd_root_dir" value="$(arg pcd_root_dir)" />
-        <arg name="graph_path" value="$(arg graph_path)" />
-        <arg name="pgm_yaml_map_path" value="$(arg pgm_yaml_map_path)" />
-    </include>
-</launch>
+            value="$(arg launch_map_trans)" /> <!-- 透传地图转换链路开关 -->
+        <arg name="launch_rviz" value="$(arg launch_rviz)" /> <!-- 透传 RViz 开关 -->
+        <arg name="map" value="$(arg map)" /> <!-- 透传整图点云文件路径 -->
+        <arg name="pcd_root_dir" value="$(arg pcd_root_dir)" /> <!-- 透传点云切片目录 -->
+        <arg name="graph_path" value="$(arg graph_path)" /> <!-- 透传节点图文件路径 -->
+        <arg name="pgm_yaml_map_path" value="$(arg pgm_yaml_map_path)" /> <!-- 透传 2D 地图 yaml 路径 -->
+    </include> 
+</launch> 

@@ -17,7 +17,7 @@
 
 ### 2. 驱动层
 
-- `turn_on_wheeltec_robot`：底盘串口节点、机器人基础模型、里程计与 TF
+- `chassis_comm_pkg`：底盘串口节点、机器人基础模型、里程计与 TF
 - `livox_ros_driver2`：雷达点云与 IMU 驱动
 
 ### 3. 定位层

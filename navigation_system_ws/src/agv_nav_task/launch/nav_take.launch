@@ -1,11 +1,17 @@
 <launch>
+  <arg name="waypoints_file" default="$(env HOME)/waypoints.xml"/>
+  <arg name="launch_demo" default="true"/>
+
   <!-- 航点导航服务器：接收航点名称，转化为目标位姿，发送给 move_base -->
   <node name="wp_navi_server" pkg="agv_nav_task" type="wp_navi_server" output="screen"/>
 
   <!-- 航点管理节点：添加/删除/查询航点，保存航点到文件 -->
-  <!-- 可通过 ~load 参数指定航点文件路径 -->
-  <node name="wp_manager" pkg="agv_nav_task" type="wp_manager" output="screen"/>
+  <node name="wp_manager" pkg="agv_nav_task" type="wp_manager" output="screen">
+    <param name="load" value="$(arg waypoints_file)"/>
+  </node>
 
-  <!-- 示例：从 wp_manager 获取所有航点，按顺序发布航点名称 -->
-  <node name="demo_map_tool_multi" pkg="agv_nav_task" type="demo_map_tool_multi" output="screen"/>
+  <!-- 示例：从 wp_manager 获取所有航点并自动顺序导航，默认关闭 -->
+  <group if="$(arg launch_demo)">
+    <node name="demo_map_tool_multi" pkg="agv_nav_task" type="demo_map_tool_multi" output="screen"/>
+  </group>
 </launch>

@@ -10,8 +10,8 @@ catkin_make --only-pkg-with-deps
 获得手柄数据：roslaunch xbox_joy_control joy_data.launch
 手柄控制：roslaunch xbox_joy_control joy_control.launch
 
-开启初始化节点 roslaunch turn_on_wheeltec_robot turn_on_wheeltec_robot.launch （串口解析）
-开启初始化节点 roslaunch turn_on_wheeltec_robot Car_base.launch （串口解析）
+开启初始化节点 roslaunch chassis_comm_pkg chassis_comm_pkg.launch （串口解析）
+开启初始化节点 roslaunch chassis_comm_pkg Car_base.launch （串口解析）
 
 navigation导航：roslaunch navigation_exp_pkg Car_nav.launch launch_rviz:=false
 启动重定位：roslaunch fast_lio localization.launch

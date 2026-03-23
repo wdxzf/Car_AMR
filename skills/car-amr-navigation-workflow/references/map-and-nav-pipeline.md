@@ -12,7 +12,7 @@
 - `map_trans_toolkit_pkg`：点云切片、PCD 转 PGM、高程图、graph 生成、节点图发布。
 - `navigation_exp_pkg`：图导航、move_base 导航、仿真入口、导航 launch 编排。
 - `fast_lio`：Livox Mid-360 建图、重定位、`map -> camera_init -> body` 相关定位链路。
-- `turn_on_wheeltec_robot`：底盘串口节点、机器人模型、基础 TF、通用导航配套 launch。
+- `chassis_comm_pkg`：底盘串口节点、机器人模型、基础 TF、通用导航配套 launch。
 - `livox_ros_driver2`：Livox 雷达驱动。
 
 ## 离线地图处理链路

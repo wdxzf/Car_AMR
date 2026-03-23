@@ -58,5 +58,5 @@
             value="$(arg pgm_yaml_map_path)" />
     </include>
      <!-- 通信 -->
-    <include file="$(find turn_on_wheeltec_robot)/launch/Car_base.launch"/>
+    <include file="$(find chassis_comm_pkg)/launch/Car_base.launch"/>
 </launch>

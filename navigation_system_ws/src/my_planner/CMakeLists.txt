@@ -11,6 +11,8 @@ find_package(catkin REQUIRED COMPONENTS
   nav_core
   pluginlib
   roscpp
+  tf2_geometry_msgs
+  tf2_ros
 )
 
 ## System dependencies are found with CMake's conventions
@@ -105,7 +107,7 @@ find_package(OpenCV REQUIRED)
 catkin_package(
 #  INCLUDE_DIRS include
 #  LIBRARIES my_planner
-#  CATKIN_DEPENDS cv_bridge nav_core pluginlib roscpp
+#  CATKIN_DEPENDS cv_bridge nav_core pluginlib roscpp tf2_geometry_msgs tf2_ros
 #  DEPENDS system_lib
 )
 
@@ -117,12 +119,14 @@ catkin_package(
 ## Your package locations should be listed before other locations
 include_directories(
   include
+  ${CMAKE_CURRENT_SOURCE_DIR}/../Algorithm/PID
   ${catkin_INCLUDE_DIRS}
   ${OpenCV_INCLUDE_DIRS}
 )
 
 ## Declare a C++ library
 add_library(my_planner
+  ../Algorithm/PID/pid.cpp
   src/my_planner.cpp
 )
 

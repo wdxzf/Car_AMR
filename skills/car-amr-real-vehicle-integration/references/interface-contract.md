@@ -19,8 +19,8 @@
 
 ### 当前仓库内可见的控制入口
 
-- `turn_on_wheeltec_robot/launch/include/base_serial.launch`
-  - 启动节点：`wheeltec_robot_node`
+- `chassis_comm_pkg/launch/include/base_serial.launch`
+  - 启动节点：`chassis_comm_node`
   - 串口设备：`/dev/chassis_serial`
   - 波特率：`115200`
   - 默认消费：`cmd_vel`

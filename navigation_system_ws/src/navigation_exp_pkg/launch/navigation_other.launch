@@ -38,6 +38,12 @@
         <node pkg="pcl_ros" type="pcd_to_pointcloud" name="map_publish" output="screen"
             args="$(arg map) 10 _frame_id:=map cloud_pcd:=map3d" />
     </group>
+    <!-- 2D地图发布 -->
+    <group if="$(arg publish_pgm_map)">
+        <node pkg="map_server" type="map_server" name="map_server" output="screen"
+            args="$(arg pgm_yaml_map_path) /map:=/map" />
+    </group>
+    <!-- 点云切片加载器 -->
     <group if="$(arg publish_map_with_pcd_loader)">
         <node pkg="map_trans_toolkit_pkg" type="pcd_dynamic_loader" name="pcd_dynamic_loader">
             <param name="pcd_root_dir" value="$(arg pcd_root_dir)" />
@@ -59,10 +65,8 @@
             <param name="rate" value="1" />
         </node>
     </group>
-    <!-- 平面地图发布 -->
+    <!-- 轨迹相关工具 -->
     <group>
-        <node pkg="map_server" type="map_server" name="map_server" output="screen"
-            args="$(arg pgm_yaml_map_path) /map:=/map" />
         <!-- 轨迹录制 -->
         <!-- <node pkg="map_trans_toolkit_pkg" type="record_trajectory.py" name="trajectory_record"
         output="screen">

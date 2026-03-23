@@ -1,5 +1,4 @@
 # 导航系统
-这是基于 SAS 2024-2025 年的导航系统老代码翻新和整理出的项目，添加了一部分功能，并整理了代码使其更加整洁。
 
 老代码参见：https://gitee.com/ucas-sas-robot-team/ros-navigation-system
 

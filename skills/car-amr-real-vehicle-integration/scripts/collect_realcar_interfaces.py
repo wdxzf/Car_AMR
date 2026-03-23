@@ -61,9 +61,9 @@ def target_files(repo_root: Path) -> list[Path]:
         repo_root / "navigation_system_ws/src/fast_lio_exp/config/mid360_down.yaml",
         repo_root / "navigation_system_ws/src/fast_lio_exp/scripts/imu_fixer.py",
         repo_root / "navigation_system_ws/src/fast_lio_exp/scripts/transform_fusion.py",
-        repo_root / "navigation_system_ws/src/turn_on_wheeltec_robot/launch/Car_base.launch",
-        repo_root / "navigation_system_ws/src/turn_on_wheeltec_robot/launch/include/base_serial.launch",
-        repo_root / "navigation_system_ws/src/turn_on_wheeltec_robot/launch/robot_model_visualization.launch",
+        repo_root / "navigation_system_ws/src/chassis_comm_pkg/launch/Car_base.launch",
+        repo_root / "navigation_system_ws/src/chassis_comm_pkg/launch/include/base_serial.launch",
+        repo_root / "navigation_system_ws/src/chassis_comm_pkg/launch/robot_model_visualization.launch",
         repo_root / "navigation_system_ws/src/navigation_exp_pkg/src/local_planner.cpp",
         repo_root / "navigation_system_ws/src/navigation_exp_pkg/src/global_planner.cpp",
     ]

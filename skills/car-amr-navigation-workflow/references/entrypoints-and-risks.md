@@ -30,7 +30,7 @@
 
 ### 实车入口雏形
 
-`Car_nav.launch` -> `navigation_other.launch` + `turn_on_wheeltec_robot/launch/Car_base.launch`
+`Car_nav.launch` -> `navigation_other.launch` + `chassis_comm_pkg/launch/Car_base.launch`
 
 ## 已知坑位
 

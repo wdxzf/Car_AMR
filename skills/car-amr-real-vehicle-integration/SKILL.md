@@ -8,7 +8,7 @@ description: 面向 /home/w/Car_AMR/navigation_system_ws 的实车接入与联�
 ## 概述
 
 把本仓库现有的仿真/离线导航能力整理成可落地的实车接入流程。重点处理底盘通讯、传感器话题映射、TF 统一、分阶段 bringup 与联调检查表。
-
+代码采用简洁的中文注释
 ## 默认工作流
 
 1. 先运行 `python3 scripts/collect_realcar_interfaces.py`，收集关键 launch、脚本和源码里已经出现的话题与 frame。
@@ -33,9 +33,11 @@ description: 面向 /home/w/Car_AMR/navigation_system_ws 的实车接入与联�
 - `turn_on_wheeltec_robot` 偏向 `base_footprint`/`base_link`，`fast_lio` 和 `navigation_exp_pkg` 更常使用 `body`；如果实车接入时这几个基座坐标不统一，优先补一层转换关系。
 - Mid-360 默认链路下，`fast_lio/launch/mapping_mid360.launch` 使用 `config/mid360_down.yaml`，其输入是 `/livox/lidar` 与 `/livox/imu2`。
 - 任何“改一处就能通”的说法都不可信；实车问题通常至少同时涉及话题、TF 和时序三个面。
+- 在回复里引用文件时，使用 Markdown 绝对路径链接，如 `[mapping_mid360.launch](/home/w/Car_AMR/navigation_system_ws/src/fast_lio/launch/mapping_mid360.launch)`；不要使用 `file://` URI。
 
 ## 资源
 
 - `scripts/collect_realcar_interfaces.py`：从关键文件中提取话题和 frame 线索。
 - `references/realcar-architecture.md`：实车接入的分层与分阶段 bringup 策略。
 - `references/interface-contract.md`：本仓库当前可观察到的接口契约与对齐要点。
+
