@@ -1,7 +1,4 @@
 <launch>
-    <arg name="launch_task_layer" default="true" />
-    <arg name="task_waypoints_file" default="$(env HOME)/waypoints.xml" />
-    <arg name="task_launch_demo" default="false" />
 
     <!-- 仿真节点启动 -->x
     <node pkg="navigation_exp_pkg" type="navigation_simulate.py" name="sim_node"
@@ -31,10 +28,8 @@
         args="-d $(find navigation_exp_pkg)/rviz_cfg/planning.rviz" /> 
 
     <!-- 任务层 -->
-    <group if="$(arg launch_task_layer)">
-        <include file="$(find agv_nav_task)/launch/nav_take.launch">
-            <arg name="waypoints_file" value="$(arg task_waypoints_file)" />
-            <arg name="launch_demo" value="$(arg task_launch_demo)" />
-        </include>
-    </group>
+    <!-- <node name="rviz" pkg="rviz" type="rviz" args="-d $(find waterplus_map_tools)/rviz/map_tool.rviz"/> -->
+    <node name="wp_navi_server" pkg="waterplus_map_tools" type="wp_navi_server" output="screen"/>
+    <node name="wp_manager" pkg="waterplus_map_tools" type="wp_manager" output="screen"/>
+    <node name="wp_nav_test" pkg="waterplus_map_tools" type="wp_nav_test" output="screen"/>
 </launch>

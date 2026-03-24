@@ -6,7 +6,7 @@
     <arg name="publish_node_graph" default="true" />
     <arg name="publish_pgm_map" default="true" />
     <arg name="launch_map_trans" default="true" />
-    <arg name="launch_rviz" default="true" />
+    <arg name="launch_rviz" default="false" />
     <!-- 地图文件路径 -->
     <arg name="map" default="$(find map_trans_toolkit_pkg)/maps/map.pcd" />
     <arg name="pcd_root_dir" default="$(find map_trans_toolkit_pkg)/maps/multi_pcd/" />
