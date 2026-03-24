@@ -44,6 +44,8 @@
 #include <waterplus_map_tools/Waypoint.h>
 #include <waterplus_map_tools/GetWaypointByName.h>
 
+// 这个节点属于“导航适配层”：
+// 上层只需要发布航点名，它负责把航点名解析成位姿，再转发给 move_base。
 static bool bNewCmd = false;
 ros::ServiceClient cliGetWPName;
 static geometry_msgs::Pose wp_pose;
@@ -54,6 +56,7 @@ typedef actionlib::SimpleActionClient<move_base_msgs::MoveBaseAction> MoveBaseCl
 
 void NaviWaypointCB(const std_msgs::String::ConstPtr &msg)
 {
+    // 任务层发送的是语义航点名，这里先向航点管理器查询实际位姿。
     waterplus_map_tools::GetWaypointByName srvN;
     srvN.request.name = msg->data;
     if (cliGetWPName.call(srvN))
@@ -77,6 +80,7 @@ int main(int argc, char** argv)
 
     ros::NodeHandle n;
     ros::NodeHandle private_nh("~");
+    // 北向接口：接收航点名；南向接口：返回导航结果。
     ros::Subscriber navi_name_sub = n.subscribe("waterplus/navi_waypoint", 10, NaviWaypointCB);
     result_pub = n.advertise<std_msgs::String>("waterplus/navi_result", 10);
     cliGetWPName = n.serviceClient<waterplus_map_tools::GetWaypointByName>("waterplus/get_waypoint_name");
@@ -94,7 +98,7 @@ int main(int argc, char** argv)
     {
         if(bNewCmd)
         {
-            //wait for the action server to come up
+            // 真正执行导航前，等待下游 move_base action 就绪。
             while(!ac.waitForServer(ros::Duration(5.0)))
             {
                 if(!ros::ok())
@@ -102,6 +106,7 @@ int main(int argc, char** argv)
                 ROS_INFO("Waiting for the %s action server to come up", move_base_action_name.c_str());
             }
             
+            // 把航点管理器返回的目标位姿原样交给 move_base。
             goal.target_pose.header.frame_id = "map";
             goal.target_pose.header.stamp = ros::Time::now();
             goal.target_pose.pose = wp_pose;

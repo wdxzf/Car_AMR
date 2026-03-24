@@ -44,6 +44,8 @@
 #include <waterplus_map_tools/SaveWaypoints.h>
 #include <string>
 
+// 这个节点属于“站点管理层”：
+// 只维护语义站点/充电点数据，并通过 service 对外提供查询能力。
 static std::vector <waterplus_map_tools::Waypoint> arWaypoint;
 static std::vector <waterplus_map_tools::Waypoint> arCharger;
 static ros::Publisher marker_pub;
@@ -54,6 +56,7 @@ static visualization_msgs::Marker text_marker;
 
 bool getNumOfWaypoints(waterplus_map_tools::GetNumOfWaypoints::Request &req, waterplus_map_tools::GetNumOfWaypoints::Response &res)
 {
+    // 返回当前已加载的站点数量，供任务层或测试节点查询。
     res.num = arWaypoint.size();
     ROS_INFO("Get_num_wp: num_wp = %d", res.num);
     return true;
@@ -441,12 +444,14 @@ int main(int argc, char** argv)
     
 
     ros::NodeHandle nh;
+    // Marker 仅用于可视化；对外语义接口统一走 service。
     marker_pub = nh.advertise<visualization_msgs::Marker>("waypoints_marker", 100);
     charger_pub = nh.advertise<visualization_msgs::Marker>("chargers_marker", 100);
     Init_Marker();
     ros::Subscriber add_waypoint_sub = nh.subscribe("waterplus/add_waypoint",10,&AddWayPointCallback);
     ros::Subscriber add_charger_sub = nh.subscribe("waterplus/add_charger",10,&AddChargerCallback);
 
+    // 任务层通过这些 service 查询站点，不直接访问内部数组。
     ros::ServiceServer srvGetNum = nh.advertiseService("waterplus/get_num_waypoint", getNumOfWaypoints);
     ros::ServiceServer srvGetWPIndex = nh.advertiseService("waterplus/get_waypoint_index", getWaypointByIndex);
     ros::ServiceServer srvGetWPName = nh.advertiseService("waterplus/get_waypoint_name", getWaypointByName);

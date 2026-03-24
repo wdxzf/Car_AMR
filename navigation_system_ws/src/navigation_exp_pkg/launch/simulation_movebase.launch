@@ -1,35 +1,109 @@
 <launch>
+  <!--
+    仿真节点：
+    负责在纯软件环境下模拟机器人底盘运动，并根据 /cmd_vel 更新机器人位姿。
+    同时会发布仿真用的 TF 和局部地图，供 move_base 使用。
+  -->
+  <node
+    pkg="navigation_exp_pkg"
+    type="navigation_simulate.py"
+    name="sim_node"
+    output="screen" />
 
-    <!-- 仿真节点启动 -->x
-    <node pkg="navigation_exp_pkg" type="navigation_simulate.py" name="sim_node"
-        output="screen" />
+  <!--
+    手动控制器：
+    调试时可打开，用键盘/GUI 手动发送速度指令。
+    当前默认关闭，避免与导航控制器同时抢占 /cmd_vel。
+  -->
+  <!--
+  <node
+    pkg="rqt_robot_steering"
+    type="rqt_robot_steering"
+    name="rqt_robot_steering"
+    output="screen" />
+  -->
 
-    <!-- 控制器 -->
-    <!-- <node pkg="rqt_robot_steering" type="rqt_robot_steering" name="rqt_robot_steering"
-        output="screen" /> -->
+  <!--
+    静态 TF：
+    为局部代价地图补充 map -> camera_init 的固定坐标变换。
+    这里主要是适配 local_costmap 中使用的 camera_init 坐标系。
+  -->
+  <node
+    pkg="tf"
+    type="static_transform_publisher"
+    name="map_to_caminit"
+    args="0 0 0 0 0 0 map camera_init 100" />
 
-    <!-- 发布起始点TF -->
-    <node pkg="tf" type="static_transform_publisher" name="map_to_caminit"
-        args="0 0 0 0 0 0 map camera_init 100" />
+  <!--
+    导航主进程：
+    复用 navigation_movebase.launch，启动 move_base 及其依赖链路。
+    这里关闭 SLAM、点云地图和节点图，只保留仿真场景需要的 2D 地图与地图转换流程。
+  -->
+  <include file="$(find navigation_exp_pkg)/launch/navigation_movebase.launch">
+    <!-- 仿真模式下不启动真机 SLAM / 定位链路 -->
+    <arg name="launch_slam" value="false" />
+    <!-- 不发布整张点云地图 -->
+    <arg name="publish_map_with_pcl_ros" value="false" />
+    <!-- 不启用动态 PCD 切片加载 -->
+    <arg name="publish_map_with_pcd_loader" value="false" />
+    <!-- move_base 仿真不依赖节点图 -->
+    <arg name="publish_node_graph" value="false" />
+    <!-- 发布 2D 栅格地图给全局代价地图使用 -->
+    <arg name="publish_pgm_map" value="true" />
+    <!-- 启动地图转换链路，生成 /local_map 和 /scan -->
+    <arg name="launch_map_trans" value="true" />
+    <!-- 本文件中单独启动 RViz，因此这里关闭子 launch 内部的 RViz -->
+    <arg name="launch_rviz" value="false" />
+  </include>
 
-    <!-- 导航主进程 -->
-    <include file="$(find navigation_exp_pkg)/launch/navigation_movebase.launch">
-        <arg name="launch_slam" value="false" />
-        <arg name="publish_map_with_pcl_ros" value="false" />
-        <arg name="publish_map_with_pcd_loader" value="false" />
-        <arg name="publish_node_graph" value="false" />
-        <arg name="publish_pgm_map" value="true" />
-        <arg name="launch_map_trans" value="true" />
-        <arg name="launch_rviz" value="false" />
-    </include>
+  <!--
+    可视化：
+    加载 navigation_exp_pkg 自带的规划调试 RViz 配置，用于观察地图、路径和代价地图。
+  -->
+  <node
+    pkg="rviz"
+    type="rviz"
+    name="rviz"
+    args="-d $(find navigation_exp_pkg)/rviz_cfg/planning.rviz" />
 
-    <!-- 可视化 -->
-    <node pkg="rviz" type="rviz" name="rviz"
-        args="-d $(find navigation_exp_pkg)/rviz_cfg/planning.rviz" /> 
+  <!--
+    任务层：
+    这一层不直接实现底层导航算法，而是围绕“航点”组织上层调用接口。
+  -->
+  <!-- <node name="rviz" pkg="rviz" type="rviz" args="-d $(find waterplus_map_tools)/rviz/map_tool.rviz" /> -->
 
-    <!-- 任务层 -->
-    <!-- <node name="rviz" pkg="rviz" type="rviz" args="-d $(find waterplus_map_tools)/rviz/map_tool.rviz"/> -->
-    <node name="wp_navi_server" pkg="waterplus_map_tools" type="wp_navi_server" output="screen"/>
-    <node name="wp_manager" pkg="waterplus_map_tools" type="wp_manager" output="screen"/>
-    <node name="wp_nav_test" pkg="waterplus_map_tools" type="wp_nav_test" output="screen"/>
+  <!--
+    航点导航服务：
+    订阅 /waterplus/navi_waypoint，按航点名查询位姿后转发给 move_base。
+    适合上层任务节点用“航点名”触发导航。
+  -->
+  <node
+    pkg="waterplus_map_tools"
+    type="wp_navi_server"
+    name="wp_navi_server"
+    output="screen" />
+
+  <!--
+    航点管理器：
+    负责加载、保存、查询航点，并发布航点 Marker。
+    wp_navi_server 等任务层节点都依赖它提供的服务。
+  -->
+  <node
+    pkg="waterplus_map_tools"
+    type="wp_manager"
+    name="wp_manager"
+    output="screen" />
+
+  <!--
+    航点巡航测试：
+    这是一个会主动遍历全部航点的调试节点，不适合保留在主启动链路中。
+    如需回归测试，可临时手动打开。
+  -->
+  <!--
+  <node
+    pkg="waterplus_map_tools"
+    type="wp_nav_test"
+    name="wp_nav_test"
+    output="screen" />
+  -->
 </launch>

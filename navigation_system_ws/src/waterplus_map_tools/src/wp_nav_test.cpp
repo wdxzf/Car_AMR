@@ -1,37 +1,8 @@
 /*********************************************************************
-* Software License Agreement (BSD License)
-* 
-*  Copyright (c) 2017-2020, Waterplus http://www.6-robot.com
-*  All rights reserved.
-* 
-*  Redistribution and use in source and binary forms, with or without
-*  modification, are permitted provided that the following conditions
-*  are met:
-* 
-*   * Redistributions of source code must retain the above copyright
-*     notice, this list of conditions and the following disclaimer.
-*   * Redistributions in binary form must reproduce the above
-*     copyright notice, this list of conditions and the following
-*     disclaimer in the documentation and/or other materials provided
-*     with the distribution.
-*   * Neither the name of the WaterPlus nor the names of its
-*     contributors may be used to endorse or promote products derived
-*     from this software without specific prior written permission.
-* 
-*  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
-*  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
-*  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
-*  FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
-*  COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,
-*  FOOTPRINTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING,
-*  BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-*  LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-*  CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
-*  LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
-*  ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
-*  POSSIBILITY OF SUCH DAMAGE.
+这段代码实现了一个简单的ROS节点，负责从一个预定义的航点列表中按顺序依次导航机器人。
+代码通过调用相关服务获取航点信息并使用move_base的Action客户端发送导航目标，直到到达目标为止。
 *********************************************************************/
-/* @author Zhang Wanjie                                             */
+
 
 #include <ros/ros.h>
 #include <move_base_msgs/MoveBaseAction.h>
@@ -48,14 +19,15 @@ typedef actionlib::SimpleActionClient<move_base_msgs::MoveBaseAction> MoveBaseCl
 
 int main(int argc, char** argv)
 {
-    ros::init(argc, argv, "wp_nav_test");
+    ros::init(argc, argv, "wp_nav_test");//创建测试节点
 
     ros::NodeHandle nh;
+    //创建了3个服务客户端：cliGetNum（获取航点数量）、cliGetWPIndex（通过索引获取特定航点）、cliGetWPName（通过名称获取航点）。
     ros::ServiceClient cliGetNum = nh.serviceClient<waterplus_map_tools::GetNumOfWaypoints>("waterplus/get_num_waypoint");
     ros::ServiceClient cliGetWPIndex = nh.serviceClient<waterplus_map_tools::GetWaypointByIndex>("waterplus/get_waypoint_index");
     ros::ServiceClient cliGetWPName = nh.serviceClient<waterplus_map_tools::GetWaypointByName>("waterplus/get_waypoint_name");
 
-    ///////////////////////////////////////////////////////////////////////////////////
+    /***********************获取航点数量********************************/
     waterplus_map_tools::GetNumOfWaypoints srvNum;
     if (cliGetNum.call(srvNum))
     {
@@ -65,6 +37,9 @@ int main(int argc, char** argv)
     {
         ROS_ERROR("Failed to call service get_num_waypoints");
     }
+    /***********************获取航点数量********************************/
+
+    /***********************获取每个航点位置信息********************************/
     waterplus_map_tools::GetWaypointByIndex srvI;
     for(int i=0;i<srvNum.response.num;i++)
     {
@@ -81,6 +56,8 @@ int main(int argc, char** argv)
             ROS_ERROR("Failed to call service get_wp_index");
         }
     }
+    /***********************获取每个航点位置信息********************************/
+
     ////////////////////////////////////////////////////////////////////////////////////
     // waterplus_map_tools::GetWaypointByName srvN;
     // for(int i=0;i<10;i++)
@@ -103,21 +80,27 @@ int main(int argc, char** argv)
     // }
     ////////////////////////////////////////////////////////////////////////////////////
 
+        /*****初始化 MoveBase Action客户端：******/
     MoveBaseClient ac("move_base", true);
 
-    while(!ac.waitForServer(ros::Duration(5.0)))
+    while(!ac.waitForServer(ros::Duration(5.0)))//等待5秒move_base客户端启动
     {
         if(!ros::ok())
             break;
         ROS_INFO("Waiting for the move_base action server to come up");
     }
+    /*****初始化 MoveBase Action客户端：******/  
 
+
+    
+    /*****主循环：依次导航到每个航点：******/  
     int nWPIndex = 0;
     int nNumOfWaypoints = 0;
     move_base_msgs::MoveBaseGoal goal;
     
     while(ros::ok())
     {
+        // 获取航点数量
         waterplus_map_tools::GetNumOfWaypoints srvNum;
         if (cliGetNum.call(srvNum))
         {
@@ -130,12 +113,14 @@ int main(int argc, char** argv)
             break;
         }
 
+        // 如果航点索引大于总航点数，重新从头开始
         if(nWPIndex >= nNumOfWaypoints)
         {
             nWPIndex = 0;
             continue;
         }
 
+         // 获取当前航点的信息
         waterplus_map_tools::GetWaypointByIndex srvI;
         srvI.request.index = nWPIndex;
 
@@ -152,12 +137,16 @@ int main(int argc, char** argv)
         }
 
         ROS_INFO("Go to the WayPoint[%d]",nWPIndex);
+
+        // 设置导航目标
         goal.target_pose.header.frame_id = "map";
         goal.target_pose.header.stamp = ros::Time::now();
         goal.target_pose.pose = srvI.response.pose;
         ac.sendGoal(goal);
-        ac.waitForResult();
+        ac.waitForResult();//等待返回结果
 
+
+        // 判断move_base返回状态（导航结果）
         if(ac.getState() == actionlib::SimpleClientGoalState::SUCCEEDED)
         {
             ROS_INFO("Arrived at WayPoint[%d] !",nWPIndex);
