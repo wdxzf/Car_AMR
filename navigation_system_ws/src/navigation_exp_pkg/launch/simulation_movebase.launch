@@ -46,8 +46,6 @@
     <arg name="publish_map_with_pcl_ros" value="false" />
     <!-- 不启用动态 PCD 切片加载 -->
     <arg name="publish_map_with_pcd_loader" value="false" />
-    <!-- move_base 仿真不依赖节点图 -->
-    <arg name="publish_node_graph" value="false" />
     <!-- 发布 2D 栅格地图给全局代价地图使用 -->
     <arg name="publish_pgm_map" value="true" />
     <!-- 启动地图转换链路，生成 /local_map 和 /scan -->

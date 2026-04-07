@@ -3,21 +3,17 @@
     <arg name="launch_slam" default="true" />
     <arg name="publish_map_with_pcl_ros" default="true" />
     <arg name="publish_map_with_pcd_loader" default="false" />
-    <arg name="publish_node_graph" default="true" />
     <arg name="publish_pgm_map" default="true" />
     <arg name="launch_map_trans" default="true" />
     <arg name="launch_rviz" default="false" />
     <!-- 地图文件路径 -->
     <arg name="map" default="$(find map_trans_toolkit_pkg)/maps/map.pcd" />
     <arg name="pcd_root_dir" default="$(find map_trans_toolkit_pkg)/maps/multi_pcd/" />
-    <arg name="graph_path" default="$(find map_trans_toolkit_pkg)/maps/map_graph.yaml" />
     <arg name="pgm_yaml_map_path" default="$(find map_trans_toolkit_pkg)/maps/map.yaml" />
-    <arg name="trajectory_file_path" default="$(find map_trans_toolkit_pkg)/maps/trajectory.csv" />
     <!-- 通用参数 -->
     <arg name="world_frame_id" default="map" />
     <arg name="base_frame_id" default="body" />
     <arg name="global_plan_topic" default="/global_plan" />
-    <arg name="node_graph_topic" default="/node_graph" />
     <!-- slam -->
     <group if="$(arg launch_slam)">
         <!-- 建图 -->
@@ -54,29 +50,6 @@
             <param name="remove_distance" value="40" />
             <param name="pc_publish_topic" value="/map3d" />
         </node>
-    </group>
-    <!-- 节点地图发布器 -->
-    <group if="$(arg publish_node_graph)">
-        <node pkg="map_trans_toolkit_pkg" type="node_graph_loader.py" name="node_graph_loader"
-            output="screen">
-            <param name="map_path" value="$(arg graph_path)" />
-            <param name="frame_id" value="$(arg world_frame_id)" />
-            <param name="topic_name" value="$(arg node_graph_topic)" />
-            <param name="rate" value="1" />
-        </node>
-    </group>
-    <!-- 轨迹相关工具 -->
-    <group>
-        <!-- 轨迹录制 -->
-        <!-- <node pkg="map_trans_toolkit_pkg" type="record_trajectory.py" name="trajectory_record"
-        output="screen">
-            <param name="file_path" value="$(arg trajectory_file_path)" />
-        </node> -->
-        <!-- 轨迹播放 -->
-        <!-- <node pkg="navigation_exp_pkg" type="cr_test.py" name="trajectory_publish"
-        output="screen">
-            <param name="file_path" value="$(find map_trans_toolkit_pkg)/maps/path.csv" />
-        </node> -->
     </group>
     <!-- 地图转化 -->
     <group if="$(arg launch_map_trans)">

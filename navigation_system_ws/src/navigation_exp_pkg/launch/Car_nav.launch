@@ -3,7 +3,6 @@
     <arg name="launch_slam" default="true" />
     <arg name="publish_map_with_pcl_ros" default="true" />
     <arg name="publish_map_with_pcd_loader" default="false" />
-    <arg name="publish_node_graph" default="true" />
     <arg name="publish_pgm_map" default="true" />
     <arg name="launch_map_trans" default="true" />
      <!-- rviz -->
@@ -11,13 +10,10 @@
     <!-- 地图文件路径 -->
     <arg name="map" default="$(find map_trans_toolkit_pkg)/maps/map.pcd" />
     <arg name="pcd_root_dir" default="$(find map_trans_toolkit_pkg)/maps/multi_pcd/" />
-    <arg name="graph_path" default="$(find map_trans_toolkit_pkg)/maps/map_graph.yaml" />
     <arg name="pgm_yaml_map_path" default="$(find map_trans_toolkit_pkg)/maps/map.yaml" />
-    <arg name="trajectory_file_path" default="$(find map_trans_toolkit_pkg)/maps/trajectory.csv" />
     <arg name="world_frame_id" default="map" />
     <arg name="base_frame_id" default="body" />
     <arg name="global_plan_topic" default="/global_plan" />
-    <arg name="node_graph_topic" default="/node_graph" />
     <!-- move base 导航 -->
     <node name="move_base_navigation" pkg="move_base" type="move_base">
         <rosparam command="load"
@@ -42,8 +38,6 @@
             value="$(arg publish_map_with_pcl_ros)" />
         <arg name="publish_map_with_pcd_loader"
             value="$(arg publish_map_with_pcd_loader)" />
-        <arg name="publish_node_graph"
-            value="$(arg publish_node_graph)" />
         <arg name="publish_pgm_map"
             value="$(arg publish_pgm_map)" />
         <arg name="launch_map_trans"
@@ -52,8 +46,6 @@
         <arg
             name="map" value="$(arg map)" />
         <arg name="pcd_root_dir" value="$(arg pcd_root_dir)" />
-        <arg
-            name="graph_path" value="$(arg graph_path)" />
         <arg name="pgm_yaml_map_path"
             value="$(arg pgm_yaml_map_path)" />
     </include>

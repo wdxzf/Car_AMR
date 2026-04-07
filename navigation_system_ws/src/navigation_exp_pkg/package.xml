@@ -2,7 +2,7 @@
 <package format="2">
   <name>navigation_exp_pkg</name>
   <version>0.0.0</version>
-  <description>Package for complex environment navigation using 2D graph-based planning.</description>
+  <description>Package for simulation and move_base-based navigation experiments.</description>
   <maintainer email="your.email@example.com">Your Name</maintainer>
   <license>BSD</license>
   <!-- Build dependencies -->
@@ -15,11 +15,8 @@
   <build_depend>std_msgs</build_depend>
   <build_depend>tf</build_depend>
   <build_depend>tf2_ros</build_depend>
-  <build_depend>yaml-cpp</build_depend>
   <build_depend>gird_map_ros</build_depend>
   <build_depend>grid_map_core</build_depend>
-  <build_depend>teb_local_planner</build_depend>
-  <build_depend>costmap_2d</build_depend>
   <!-- Build export dependencies -->
   <build_export_depend>message_runtime</build_export_depend>
   <build_export_depend>grid_map_core</build_export_depend>
@@ -35,9 +32,6 @@
   <exec_depend>std_msgs</exec_depend>
   <exec_depend>tf</exec_depend>
   <exec_depend>tf2_ros</exec_depend>
-  <exec_depend>yaml-cpp</exec_depend>
   <exec_depend>gird_map_ros</exec_depend>
   <exec_depend>grid_map_core</exec_depend>
-  <exec_depend>teb_local_planner</exec_depend>
-  <exec_depend>costmap_2d</exec_depend>
 </package>
