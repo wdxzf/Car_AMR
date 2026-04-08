@@ -32,9 +32,15 @@ catkin_package(
 # command atkin_make -DCATKIN_WHITELIST_PACKAGES="new_msg"
 include_directories(include ${catkin_INCLUDE_DIRS} ${PCL_INCLUDE_DIRS})
 include_directories(include/${PROJECT_NAME})
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/..)
 
-add_executable(chassis_comm_node src/chassis_comm.cpp src/Quaternion_Solution.cpp)
+add_executable(chassis_comm_node
+  ../Algorithm/math/fast_math.cpp
+  ../Algorithm/geometry/quaternion_solution.cpp
+  src/chassis_comm.cpp
+  src/core/chassis_core.cpp
+  src/protocol/chassis_protocol.cpp
+  src/io/serial_transport.cpp
+  src/app/chassis_service.cpp
+)
 target_link_libraries(chassis_comm_node ${catkin_LIBRARIES})
-
-add_executable(twist_transform src/twist_transform.cpp)
-target_link_libraries(twist_transform ${catkin_LIBRARIES})
