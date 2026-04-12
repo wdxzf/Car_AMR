@@ -1,5 +1,6 @@
 
 <launch>
+    <!-- 雷达启动文件：按 rplidar_mode 选择并启动对应型号的雷达驱动 -->
     <arg name="rplidar_mode"  default="ls_M10P_uart" 
     doc="opt:  ls_M10_uart, ls_M10P_uart, ls_M10P_PLUS_uart, ls_M10_net, ls_M10P_net, ls_M10P_PLUS_net, ls_N10, ls_N10P, ls_N10_net, ls_N10P_net, ld_14, ld_19, ld_stl06n, rplidar_A1_A2, rplidar_A3, rplidar_S1, rplidar_C1, rplidar_S2, LS_CX"/>
 

@@ -66,5 +66,14 @@ roslaunch fast_lio localization.launch
 roslaunch fast_lio pcd_reader.launch
 ```
 
+调整extrinsic_parameter" : {
+  "roll": 0.0,  横滚
+  "pitch": 15.0, 俯仰
+  "yaw": 0.0, 航向
+  "x": 0,   平移（位置）
+  "y": 0,
+  "z": 0
+}后先去RVIZ看雷达是否是正的，点有没有漂到天上去 roslaunch livox_rods_driver2 rviz_MID360.launch
 
+建完图之后ctrl + c就会保存
 

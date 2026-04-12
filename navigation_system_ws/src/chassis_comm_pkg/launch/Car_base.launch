@@ -1,4 +1,5 @@
 <launch>
+  <!-- 底盘基础启动文件：启动底盘串口通信相关节点 -->
   <arg name="repeat" default="false"/>
   <arg name="odom_frame_id" default="odom"/>
 

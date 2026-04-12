@@ -1,5 +1,6 @@
 
 <launch>
+ <!-- 2D 导航总启动文件：启动底盘、雷达、地图服务、AMCL 和导航辅助节点 -->
  <!-- 开启机器人底层相关节点 同时开启导航功能-->
  <include file="$(find chassis_comm_pkg)/launch/chassis_comm_pkg.launch">
     <arg name="navigation"  default="true"/>
@@ -25,6 +26,5 @@
  </node>
  
 </launch>
-
 
 

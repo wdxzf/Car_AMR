@@ -1,4 +1,5 @@
 <launch>
+  <!-- 底盘串口通信启动文件：启动 chassis_comm_node 并按需接入速度平滑 -->
   <!-- 打开底盘通信节点，初始化串口等操作 -->
   <arg name="smoother"  default="false"/> <!-- 是否开启速度平滑功能 -->
   <arg name="odom_frame_id"  default="odom"/> <!-- 设置里程计话题起点TF坐标 -->

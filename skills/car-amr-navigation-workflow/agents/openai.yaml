@@ -1,4 +1,0 @@
-interface:
-  display_name: "Car AMR 导航工作流"
-  short_description: "面向本仓库的仿真优先导航分层与链路排查技能"
-  default_prompt: "使用 $car-amr-navigation-workflow 帮我从 simulation_movebase 开始梳理这个仓库的导航分层、仿真链路或地图处理流程。"

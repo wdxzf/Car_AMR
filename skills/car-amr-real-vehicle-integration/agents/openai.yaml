@@ -1,4 +1,0 @@
-interface:
-  display_name: "Car AMR 实车接入"
-  short_description: "面向本仓库的实车接入、底盘通讯、话题对齐与联调技能"
-  default_prompt: "使用 $car-amr-real-vehicle-integration 帮我为这个仓库补齐实车接入、底盘通讯和联调步骤。"

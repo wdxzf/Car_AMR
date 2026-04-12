@@ -1,4 +1,5 @@
 <launch>
+  <!-- EKF 融合启动文件：使用 robot_pose_ekf 融合里程计与 IMU 数据 -->
   <!--选择cartogapher算法时不开启滤波节点-->
   <arg name="is_cartographer" default="false"/>
   <!-- Robot pose ekf 拓展卡尔曼滤波-->
@@ -14,6 +15,5 @@
   </node>
 
 </launch>
-
 
 

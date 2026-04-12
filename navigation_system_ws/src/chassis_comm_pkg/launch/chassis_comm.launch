@@ -1,8 +1,9 @@
 <launch>
+  <!-- 底盘通信总启动文件：按配置启动底盘、TF、滤波和导航规划相关节点 -->
   <!-- Arguments参数 -->
   <arg name="lidar_is_cx" default="false"/>    <!-- 16线雷达需要将参数设置为true,单线雷达设置为false-->
   <arg name="car_mode"  default="senior_akm" 
-       doc="opt: mini_akm,senior_akm,top_akm_bs,top_akm_dl,V550_akm,
+       doc="opt: senior_akm,top_akm_bs,top_akm_dl,V550_akm,
                  mini_mec,senior_mec_bs,senior_mec_dl,top_mec_bs,top_mec_dl,senior_mec_EightDrive,top_mec_EightDrive,
                  flagship_mec_bs,flagship_mec_dl,r3s_mec,
                  mini_omni,senior_omni,top_omni,S100_diff,
@@ -13,7 +14,7 @@
                  mini_mec_moveit_six,mini_4wd_moveit_six"/>
 
   <!--是否为akm系列车型 在语音导航功能中需要进行判断-->
-  <param if="$(eval car_mode=='mini_akm' or car_mode=='senior_akm' or car_mode=='top_akm_bs' or car_mode=='top_akm_dl')" name="if_akm_yes_or_no" value="yes"/>
+  <param if="$(eval car_mode=='senior_akm' or car_mode=='top_akm_bs' or car_mode=='top_akm_dl')" name="if_akm_yes_or_no" value="yes"/>
 
   <!--是否开启导航功能 在导航相关文件中开启 此处默认不开启-->
   <arg name="navigation"  default="false"/>
@@ -68,7 +69,7 @@
   </include>
 </group>
 
-  <!-- 扩张卡尔曼滤波 发布odom_combined到footprint的TF,即小车定位 使用cartographer算法时不使用该滤波算法-->
+  <!-- EKF扩张卡尔曼滤波 发布odom_combined到footprint的TF,即小车定位 使用cartographer算法时不使用该滤波算法-->
   <include file="$(find chassis_comm_pkg)/launch/include/robot_pose_ekf.launch" unless="$(arg repeat)">
     <arg name="is_cartographer" value="$(arg is_cartographer)"/>
   </include>

@@ -1,9 +1,9 @@
 <launch>
 	<arg name="rviz" default="true" />
 	<arg name="pcd_save" default="true"/>
-	<arg name="launch_lidar" default="false"/>
+	<arg name="launch_lidar" default="true"/>
 	<arg name="launch_imu_fixer" default="true"/>
-	<arg name="config_path" default="$(find fast_lio)/config/mid360.yaml"/>
+	<arg name="config_path" default="$(find fast_lio)/config/mid360_down.yaml"/>
 	<arg name="use_sim_time" default="true"/>
 	<!-- 加载配置 -->
 	<rosparam command="load" file="$(arg config_path)" />

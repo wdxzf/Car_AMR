@@ -1,4 +1,5 @@
 <launch>
+  <!-- TEB 局部规划启动文件：加载 move_base 与 TEB 相关导航参数 -->
 
   <!-- Arguments参数 -->
   <arg name="car_mode"  default="" />
@@ -26,5 +27,4 @@
   </node>
 
 </launch>
-
 

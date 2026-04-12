@@ -1,39 +1,39 @@
 common:
     lid_topic: "/livox/lidar"
-    imu_topic: "/livox/imu"
-    time_sync_en: false # ONLY turn on when external time synchronization is really not possible
+    imu_topic: "/livox/imu" # 与 mid360_down.yaml 不同：这里使用原始 IMU；mid360_down.yaml 使用修正后的 /livox/imu2
+    time_sync_en: false # 仅在确实无法使用外部时间同步时再开启
     time_offset_lidar_to_imu:
-        0.0 # Time offset between lidar and IMU calibrated by other algorithms, e.g. LI-Init (can be found in README).
-        # This param will take effect no matter what time_sync_en is. So if the time offset is not known exactly, please set as 0.0
+        0.0 # 雷达与 IMU 的时间偏移，可由其他算法标定得到，例如 LI-Init。
+        # 无论 time_sync_en 是否开启，这个参数都会生效；如果时间偏移不确定，请保持为 0.0。
 
 preprocess:
-    lidar_type: 1 # 1 for Livox serials LiDAR, 2 for Velodyne LiDAR, 3 for ouster LiDAR,
+    lidar_type: 1 # 1 表示 Livox 系列雷达，2 表示 Velodyne，3 表示 Ouster
     scan_line: 4
-    blind: 0.0
+    blind: 0.0 # 与 mid360_down.yaml 不同：这里不过滤近距离盲区；mid360_down.yaml 设为 0.5
 
 mapping:
-    acc_cov: 1.2
-    gyr_cov: 0.8
-    b_acc_cov: 0.001
-    b_gyr_cov: 0.001
+    acc_cov: 1.2 # 与 mid360_down.yaml 不同：这里给的加速度噪声更大
+    gyr_cov: 0.8 # 与 mid360_down.yaml 不同：这里给的陀螺仪噪声更大
+    b_acc_cov: 0.001 # 与 mid360_down.yaml 不同：这里的加速度零偏噪声更大
+    b_gyr_cov: 0.001 # 与 mid360_down.yaml 不同：这里的陀螺仪零偏噪声更大
 
-    imu_meas_interval: 0.005
-    propagation_cov_weight: 0.6
+    imu_meas_interval: 0.005 # 与 mid360_down.yaml 不同：该文件额外保留了 IMU 采样周期参数
+    propagation_cov_weight: 0.6 # 与 mid360_down.yaml 不同：该文件额外保留了传播协方差权重参数
     fov_degree: 360
     det_range: 100.0
-    extrinsic_est_en: true # true: enable the online estimation of IMU-LiDAR extrinsic
-    extrinsic_T: [0.10, 0, 0.5]
-    extrinsic_R: [1, 0, 0, 0, 1, 0, 0, 0, 1]
-    fix_imu: true
+    extrinsic_est_en: true # true 表示启用 IMU 与雷达外参的在线估计
+    extrinsic_T: [0.10, 0, 0.5] # 与 mid360_down.yaml 不同：这里给了非零平移外参，mid360_down.yaml 为 [0, 0, 0] 方向偏移 xyz
+    extrinsic_R: [1, 0, 0, 0, 1, 0, 0, 0, 1] #雷达相对 IMU 的旋转外参
+    fix_imu: true #启用 IMU 修正/处理逻辑
 
 publish:
-    path_en: false
-    scan_publish_en: true # false: close all the point cloud output
-    dense_publish_en: true # false: low down the points number in a global-frame point clouds scan.
-    scan_bodyframe_pub_en: true # true: output the point cloud scans in IMU-body-frame
+    path_en: false # 与 mid360_down.yaml 不同：这里默认不发布路径；mid360_down.yaml 默认发布路径
+    scan_publish_en: true # false 表示关闭全部点云输出
+    dense_publish_en: true # false 表示降低全局坐标系下点云扫描的点数
+    scan_bodyframe_pub_en: true # 与 mid360_down.yaml 不同：这里发布 IMU 机体系下的点云；mid360_down.yaml 设为 false
 
 pcd_save:
     pcd_save_en: true
     interval:
-        -1 # how many LiDAR frames saved in each pcd file;
-        # -1 : all frames will be saved in ONE pcd file, may lead to memory crash when having too much frames.
+        -1 # 每个 pcd 文件保存多少帧雷达数据
+        # -1 表示所有帧都保存在一个 pcd 文件中，帧数过多时可能导致内存占用过大。

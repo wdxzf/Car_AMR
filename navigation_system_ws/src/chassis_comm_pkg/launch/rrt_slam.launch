@@ -1,4 +1,5 @@
 <launch>
+<!-- RRT 自主探索建图启动文件：联合启动 RRT 探索与建图导航流程 -->
 
 <include file="$(find chassis_comm_pkg)/launch/simple.launch" />
 <!-- 开启建图的同时也开启导航 -->

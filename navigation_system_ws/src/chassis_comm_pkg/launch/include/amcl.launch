@@ -1,4 +1,5 @@
 <launch>
+    <!-- AMCL 定位启动文件：基于地图与激光数据进行自适应蒙特卡洛定位 -->
 
     <!-- 使用map的topic而不是map文件-->
     <arg name="use_map_topic" default="false"/>

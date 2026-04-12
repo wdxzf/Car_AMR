@@ -1,5 +1,0 @@
-<launch>
-  <node name='gnss_matrix' pkg="chassis_comm_pkg" type="gnss_matrix.py" output="screen"/>
- </launch>
-
-

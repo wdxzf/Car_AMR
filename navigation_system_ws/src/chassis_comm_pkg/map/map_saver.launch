@@ -1,4 +1,5 @@
 <launch>
+	<!-- 地图保存启动文件：调用 map_server 的 map_saver 保存当前地图 -->
 	<node pkg="map_server" type="map_saver" name="map_saver1" args="-f $(find chassis_comm_pkg)/map/WHEELTEC" output="screen">	
 	</node>
 </launch>

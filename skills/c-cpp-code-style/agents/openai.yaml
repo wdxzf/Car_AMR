@@ -1,4 +1,0 @@
-interface:
-  display_name: "C/C++代码风格"
-  short_description: "按仓库规范应用 C/C++ 代码风格。"
-  default_prompt: "使用 $c-cpp-code-style 按仓库约定执行 C/C++ 格式、注释和命名规范。"

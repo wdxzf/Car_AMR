@@ -1,4 +1,5 @@
 <launch>
+  <!-- 机器人模型可视化启动文件（CX 雷达版）：按车型发布底盘与传感器相关静态 TF -->
   <!-- Arguments参数 -->
   <arg name="car_mode"  default="" />
   <arg name="if_voice" default="false"/>
