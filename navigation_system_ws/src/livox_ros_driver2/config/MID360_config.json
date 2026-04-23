@@ -30,10 +30,10 @@
       "pattern_mode" : 0,
       "extrinsic_parameter" : {
         "roll": 0.0,
-        "pitch": 15.0,
+        "pitch": 12.5,
         "yaw": 0.0,
         "x": 0,
-        "y": 0,
+        "y": 12,
         "z": 0
       }
     }

@@ -3,9 +3,9 @@
     <!-- 转化 -->
     <node pkg="map_trans_toolkit_pkg" name="pcd2pgm" type="pcd2pgm" output="screen">
         <!-- 存放pcd文件的路径-->
-        <param name="file_directory" value= "$(find map_trans_toolkit_pkg)/maps/" />
+        <param name="file_directory" value= "$(find fast_lio)/PCD/" />
         <!-- pcd文件名称-->
-        <param name="file_name" value= "map" />
+        <param name="file_name" value= "scans" />
         <!-- 选取的范围　最小的高度-->
         <param name="thre_z_min" value= "0.2" />
         <!-- 选取的范围　最大的高度-->

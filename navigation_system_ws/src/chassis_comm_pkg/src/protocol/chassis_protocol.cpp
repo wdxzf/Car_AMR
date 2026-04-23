@@ -27,15 +27,25 @@ bool ChassisProtocol::TryDecodeByte(uint8_t byte, SensorFrame* frame) {
     return false;
   }
 
-  // 先把当前字节放入接收缓冲区，后续再按帧格式做判断。
-  receive_buffer_[count_] = byte;
+  // 只有遇到帧头后才开始收帧；在帧同步前直接丢弃无效字节。
+  if (count_ == 0 && byte != kFrameHeader) {
+    return false;
+  }
 
-  // 只有遇到帧头后才开始正式计数；如果还没等到帧头，就持续丢弃无效字节。
-  if (byte == kFrameHeader || count_ > 0) {
-    ++count_;
-  } else {
+  // 如果在收帧过程中又遇到了新的帧头，说明前一帧已经失步，
+  // 直接把当前字节视作新一帧的起点重新同步。
+  if (count_ > 0 && byte == kFrameHeader) {
     count_ = 0;
   }
+
+  // 防御性保护：异常字节流不应造成缓冲区越界。
+  if (count_ >= kReceiveDataSize) {
+    count_ = 0;
+  }
+
+  // 把当前字节放入接收缓冲区，后续再按帧格式做判断。
+  receive_buffer_[count_] = byte;
+  ++count_;
 
   // 缓冲区还没攒够一整帧时，继续等待后续字节。
   if (count_ != kReceiveDataSize) {

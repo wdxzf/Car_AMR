@@ -17,3 +17,8 @@ navigation导航：roslaunch navigation_exp_pkg Car_nav.launch launch_rviz:=fals
 启动重定位：roslaunch fast_lio localization.launch
 TF关系指令：rosrun rqt_tf_tree rqt_tf_tree
 补全依赖：rosdepc install --from-paths src --ignore-src -r -y
+
+发布地图：
+rosrun map_server map_server /home/w/Car_AMR/navigation_system_ws/src/map_trans_toolkit_pkg/maps/map.yaml
+
+shutdown -h now关机
