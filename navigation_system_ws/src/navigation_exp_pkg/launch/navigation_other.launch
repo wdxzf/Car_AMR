@@ -26,7 +26,7 @@
         <node pkg="fast_lio" type="global_localization" name="global_localization" />
         <node pkg="fast_lio" type="transform_fusion.py" name="transform_fusion" />
         <!-- 位置初始化 -->
-        <node pkg="fast_lio" type="publish_initial_pose2.py" name="initial_pose_publisher2"
+        <node pkg="fast_lio" type="publish_initial_pose.py" name="initial_pose_publisher"
             output="screen" />
     </group>
     <!-- 地图点云发布器 -->

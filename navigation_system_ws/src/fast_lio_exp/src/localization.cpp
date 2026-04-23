@@ -73,6 +73,24 @@ PointCloudT::Ptr voxelDownSample(PointCloudT::Ptr cloud, float voxel_size)
     return cloud_filtered;
 }
 
+void publishMapToOdom(const Eigen::Matrix4f &map_to_odom)
+{
+    nav_msgs::Odometry odom_msg;
+    Eigen::Vector3f trans = map_to_odom.block<3, 1>(0, 3);
+    Eigen::Quaternionf rot(map_to_odom.block<3, 3>(0, 0));
+
+    odom_msg.pose.pose.position.x = trans.x();
+    odom_msg.pose.pose.position.y = trans.y();
+    odom_msg.pose.pose.position.z = trans.z();
+    odom_msg.pose.pose.orientation.x = rot.x();
+    odom_msg.pose.pose.orientation.y = rot.y();
+    odom_msg.pose.pose.orientation.z = rot.z();
+    odom_msg.pose.pose.orientation.w = rot.w();
+    odom_msg.header.frame_id = "map";
+    odom_msg.header.stamp = ros::Time::now();
+    pub_map_to_odom.publish(odom_msg);
+}
+
 Eigen::Matrix4f runICP(PointCloudT::Ptr src, PointCloudT::Ptr tgt, Eigen::Matrix4f init_guess, float voxel_scale, float &fitness_score)
 {
 
@@ -122,12 +140,12 @@ Eigen::Matrix4f runICP(PointCloudT::Ptr src, PointCloudT::Ptr tgt, Eigen::Matrix
     return icp.hasConverged() ? icp.getFinalTransformation() : Eigen::Matrix4f::Identity();
 }
 
-PointCloudT::Ptr cropGlobalMapInFOV(const Eigen::Matrix4f &pose_est, const nav_msgs::Odometry &odom)
+PointCloudT::Ptr cropGlobalMapInFOV(PointCloudT::Ptr map_cloud, const Eigen::Matrix4f &pose_est, const nav_msgs::Odometry &odom)
 {
     ROS_INFO(" >>> [ localization ] Running crop global map in FOV...");
 
     // 检查 global_map 是否已初始化
-    if (!global_map || global_map->empty())
+    if (!map_cloud || map_cloud->empty())
     {
         ROS_WARN(" >>> [ localization ] Global map is null or empty. Skipping FOV cropping.");
         return PointCloudT::Ptr();
@@ -162,7 +180,7 @@ PointCloudT::Ptr cropGlobalMapInFOV(const Eigen::Matrix4f &pose_est, const nav_m
 
     // 裁剪子地图
     PointCloudT::Ptr submap(new PointCloudT);
-    for (const auto &pt : global_map->points)
+    for (const auto &pt : map_cloud->points)
     {
         Eigen::Vector4f p_global(pt.x, pt.y, pt.z, 1.0);
         Eigen::Vector4f p_base = T_base_to_map * p_global;
@@ -194,11 +212,23 @@ PointCloudT::Ptr cropGlobalMapInFOV(const Eigen::Matrix4f &pose_est, const nav_m
 
 bool globalLocalization(const Eigen::Matrix4f &pose_guess)
 {
-    std::lock_guard<std::mutex> lock(data_mutex);
-    if (cur_scan->empty())
-        return false;
+    PointCloudT::Ptr scan_snapshot(new PointCloudT);
+    PointCloudT::Ptr map_snapshot(new PointCloudT);
+    nav_msgs::Odometry odom_snapshot;
 
-    auto submap = cropGlobalMapInFOV(pose_guess, cur_odom);
+    {
+        std::lock_guard<std::mutex> lock(data_mutex);
+        if (cur_scan->empty() || global_map->empty())
+        {
+            return false;
+        }
+
+        *scan_snapshot = *cur_scan;
+        *map_snapshot = *global_map;
+        odom_snapshot = cur_odom;
+    }
+
+    auto submap = cropGlobalMapInFOV(map_snapshot, pose_guess, odom_snapshot);
 
     if (!submap || submap->empty())
     {
@@ -207,28 +237,18 @@ bool globalLocalization(const Eigen::Matrix4f &pose_guess)
     }
     // 多尺度 ICP 配准（粗略 → 精细）
     float fitness;
-    auto T_init = runICP(cur_scan, submap, pose_guess, 5.0, fitness);
-    auto T_final = runICP(cur_scan, submap, T_init, 1.0, fitness);
+    auto T_init = runICP(scan_snapshot, submap, pose_guess, 5.0, fitness);
+    auto T_final = runICP(scan_snapshot, submap, T_init, 1.0, fitness);
 
     // 判断配准是否成功
     if (fitness > LOCALIZATION_TH)
     {
-        T_map_to_odom = T_final;
+        {
+            std::lock_guard<std::mutex> lock(data_mutex);
+            T_map_to_odom = T_final;
+        }
 
-        // 构造并发布 Odometry 消息
-        nav_msgs::Odometry odom_msg;
-        Eigen::Vector3f trans = T_map_to_odom.block<3, 1>(0, 3);
-        Eigen::Quaternionf rot(T_map_to_odom.block<3, 3>(0, 0));
-        odom_msg.pose.pose.position.x = trans.x();
-        odom_msg.pose.pose.position.y = trans.y();
-        odom_msg.pose.pose.position.z = trans.z();
-        odom_msg.pose.pose.orientation.x = rot.x();
-        odom_msg.pose.pose.orientation.y = rot.y();
-        odom_msg.pose.pose.orientation.z = rot.z();
-        odom_msg.pose.pose.orientation.w = rot.w();
-        odom_msg.header.frame_id = "map";
-        odom_msg.header.stamp = ros::Time::now();
-        pub_map_to_odom.publish(odom_msg);
+        publishMapToOdom(T_final);
         ROS_INFO(" >>> [ localization ] Successfully ICP match. Fitness = %.3f", fitness);
         return true;
     }
@@ -240,8 +260,14 @@ bool globalLocalization(const Eigen::Matrix4f &pose_guess)
 // --- Callbacks ---
 void cbScan(const sensor_msgs::PointCloud2ConstPtr &msg)
 {
-    std::lock_guard<std::mutex> lock(data_mutex);
-    pcl::fromROSMsg(*msg, *cur_scan);
+    PointCloudT::Ptr scan(new PointCloudT);
+    pcl::fromROSMsg(*msg, *scan);
+
+    {
+        std::lock_guard<std::mutex> lock(data_mutex);
+        cur_scan = scan;
+    }
+
     pub_pc_in_map.publish(*msg);
 }
 
@@ -263,8 +289,13 @@ void cbMap(const sensor_msgs::PointCloud2ConstPtr &msg)
 void cbInitialPose(const geometry_msgs::PoseWithCovarianceStampedConstPtr &msg)
 {
     initial_pose = poseToMat(*msg);
-    T_map_to_odom = initial_pose;
-    initial_pose_received = true;
+    {
+        std::lock_guard<std::mutex> lock(data_mutex);
+        T_map_to_odom = initial_pose;
+        initial_pose_received = true;
+    }
+
+    publishMapToOdom(initial_pose);
     ROS_INFO(" >>> [ localization ] -- Initial pose received.");
 }
 
@@ -273,8 +304,19 @@ void localizationThread()
     ros::Rate rate(FREQ_LOCALIZATION);
     while (ros::ok())
     {
-        if (global_map_initialized && initial_pose_received)
-            globalLocalization(T_map_to_odom);
+        bool ready = false;
+        Eigen::Matrix4f pose_guess = Eigen::Matrix4f::Identity();
+
+        {
+            std::lock_guard<std::mutex> lock(data_mutex);
+            ready = global_map_initialized && initial_pose_received;
+            pose_guess = T_map_to_odom;
+        }
+
+        if (ready)
+        {
+            globalLocalization(pose_guess);
+        }
         rate.sleep();
     }
 }
